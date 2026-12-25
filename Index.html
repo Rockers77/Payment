@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Report Dashboard — Sulawesi Tenggara</title>
+  <meta name="description" content="Executive Payment Report Dashboard for Sulawesi Tenggara (Kendari, Kolaka, Buton) with MTD, Estimate, MoM, YoY, Financing, City, and Channel analytics." />
+  <style>
+    :root {
+      --bg-canvas: #E5F2EB;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F6F9F7;
+      --bg-hover: #EFF6F2;
+      --border-soft: rgba(15, 23, 42, 0.06);
+      --border-med: #DCE7E1;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --green-text: #15803D;
+      --green-lime: #C7F76E;
+      --green-lime-text: #14532D;
+      --green-soft: #DCFCE7;
+      --red-text: #DC2626;
+      --red-soft: #FEE2E2;
+      --red-dark: #991B1B;
+      --gray-soft: #F1F5F9;
+      --orange-accent: #E2833E;
+      --orange-light: #F5B98A;
+      --purple-accent: #8B7EF8;
+      --purple-mid: #A89DFC;
+      --purple-light: #DDD7FE;
+      --purple-soft: #F3F1FF;
+      --blue-accent: #3B82F6;
+      --dark-pill: #141619;
+      --shadow-card: 0 4px 20px rgba(17, 24, 39, 0.035);
+      --shadow-float: 0 10px 28px rgba(17, 24, 39, 0.14);
+      --radius-card: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --sidebar-w: 236px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--border-med);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 18px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #16A34A 0%, #8B7EF8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; color: var(--text-primary); letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-btn.active {
+      background: #E7F5ED;
+      color: #14532D;
+      font-weight: 600;
+    }
+    .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+    .nav-btn.active svg { opacity: 1; color: #16A34A; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .source-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .source-title { font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; display: inline-block; }
+    .source-meta { color: var(--text-muted); font-size: 11.5px; line-height: 1.4; }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 24px 36px;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    /* Top Global Filter Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .mobile-menu-btn {
+      display: none;
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border-med);
+      background: #fff;
+      align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-primary);
+    }
+    .page-title { font-size: 21px; font-weight: 700; letter-spacing: -0.025em; color: var(--text-primary); }
+    .period-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .period-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border-med);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--green-text);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .select-pill {
+      appearance: none;
+      background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 11px center;
+      border: 1px solid var(--border-med);
+      border-radius: 999px;
+      padding: 8px 32px 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .select-pill:hover, .select-pill:focus {
+      outline: none;
+      border-color: var(--purple-accent);
+      box-shadow: 0 0 0 3px rgba(139, 126, 248, 0.14);
+    }
+    .btn-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-pill:hover { background: var(--bg-subtle); border-color: #CBD5E1; }
+    .btn-pill.primary { background: var(--dark-pill); color: #fff; border-color: var(--dark-pill); }
+    .btn-pill.primary:hover { background: #262A30; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      padding: 20px 22px;
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 16px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.015em; }
+    .card-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* KPI Grid */
+    .kpi-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .kpi-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(17,24,39,0.06); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .kpi-label { font-size: 13.5px; font-weight: 500; color: var(--text-secondary); }
+    .kpi-icon {
+      width: 36px; height: 36px;
+      border-radius: 11px;
+      background: #F4F6F5;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+    .kpi-value.sm-text { font-size: 21px; }
+    .kpi-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .kpi-deltas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .delta-up { color: var(--green-text); font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+    .delta-down { color: var(--red-text); font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+    .delta-na { color: var(--text-muted); font-weight: 500; }
+    .delta-label { color: var(--text-muted); font-weight: 400; }
+    .view-link {
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 3px;
+      border: none; background: none; padding: 0;
+    }
+    .view-link:hover { color: var(--text-primary); text-decoration: underline; }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-lime { background: var(--green-lime); color: var(--green-lime-text); }
+    .badge-green { background: var(--green-soft); color: var(--green-text); }
+    .badge-red { background: var(--red-soft); color: var(--red-dark); }
+    .badge-gray { background: var(--gray-soft); color: var(--text-muted); }
+    .badge-purple { background: var(--purple-soft); color: #5B4CE6; }
+
+    /* Segmented Tabs */
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    /* Main Grid Layouts */
+    .grid-8-4 { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+    .grid-4-8 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); gap: 18px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+
+    /* Hero Metric Strip inside Charts */
+    .chart-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .hero-num-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hero-big { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); }
+    .legend-row { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--text-muted); margin-top: 6px; flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .quick-chips { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .quick-chip { display: flex; align-items: center; gap: 9px; }
+    .quick-chip-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg-subtle); border: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; color: var(--text-primary);
+    }
+
+    /* Breakdown List (Top Products style) */
+    .rank-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .rank-item:hover { background: var(--bg-hover); border-color: var(--border-med); }
+    .rank-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .rank-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    .rank-name { font-weight: 600; font-size: 13.5px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .rank-right { text-align: right; flex-shrink: 0; }
+    .rank-val { font-weight: 700; font-size: 14px; color: var(--text-primary); }
+    .rank-meta { font-size: 11.5px; margin-top: 2px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+    /* Map Layout (Sales by Countries style) */
+    .map-layout {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+    .map-stats-col { display: flex; flex-direction: column; gap: 18px; }
+    .map-stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
+    .map-stat-val { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; color: var(--text-primary); }
+    .map-stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .map-stage {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #FAFCFB 0%, #F4F8F6 100%);
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      padding: 6px;
+      overflow: hidden;
+    }
+    .map-svg { width: 100%; height: auto; display: block; max-height: 350px; }
+    .map-region { transition: fill 0.2s ease, opacity 0.2s ease; cursor: pointer; }
+    .map-region:hover { filter: brightness(0.95); }
+    .map-callout { cursor: pointer; transition: transform 0.18s ease; }
+    .map-callout:hover { opacity: 0.96; }
+
+    /* Floating Chart & Map Tooltip */
+    .floating-tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      background: #FFFFFF;
+      border: 1px solid var(--border-med);
+      border-radius: 14px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow-float);
+      font-size: 12.5px;
+      min-width: 195px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .floating-tooltip.visible { opacity: 1; }
+    .tt-title { font-weight: 700; color: var(--text-primary); margin-bottom: 6px; font-size: 13px; }
+    .tt-row { display: flex; justify-content: space-between; gap: 14px; margin-top: 3px; color: var(--text-secondary); }
+    .tt-val { font-weight: 600; color: var(--text-primary); }
+
+    /* Insights List */
+    .insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .insight-box {
+      background: var(--bg-subtle);
+      border-radius: 13px;
+      padding: 11px 13px;
+      border: 1px solid var(--border-soft);
+    }
+    .insight-k { font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; }
+    .insight-v { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .insight-s { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Data Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-med);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--text-primary);
+      width: 240px;
+      max-width: 100%;
+    }
+    .search-input:focus { outline: none; border-color: var(--purple-accent); background: #fff; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-med);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--text-primary); }
+    th.num, td.num { text-align: right; }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+    tbody tr:hover { background: var(--bg-subtle); }
+    tbody tr.selected-row { background: var(--purple-soft); }
+
+    /* Progress Bar */
+    .bar-track {
+      height: 7px;
+      background: #EDF2EF;
+      border-radius: 999px;
+      overflow: hidden;
+      width: 100%;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* City Detail Drawer / Panel */
+    .city-detail-banner {
+      margin-top: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-med);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Multi-select Chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .filter-chip {
+      border: 1px solid var(--border-med);
+      background: #FFFFFF;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .filter-chip.active {
+      background: var(--dark-pill);
+      color: #FFFFFF;
+      border-color: var(--dark-pill);
+    }
+
+    /* States (Loading / Empty / Error) */
+    .state-box {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--text-muted);
+    }
+    .state-title { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 120;
+      background: var(--dark-pill); color: #fff;
+      padding: 11px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-float);
+      opacity: 0; transform: translateY(10px);
+      transition: all 0.2s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Sidebar Backdrop for Mobile */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 35;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-8-4, .grid-4-8 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-grid-6, .kpi-grid-4, .kpi-grid-5, .grid-2, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-layout { grid-template-columns: 1fr; }
+      .map-stats-col { flex-direction: row; flex-wrap: wrap; gap: 16px; }
+    }
+    @media (max-width: 600px) {
+      .main-area { padding: 14px 14px 28px; }
+      .kpi-grid-6, .kpi-grid-4, .kpi-grid-5, .grid-2, .grid-3, .insight-grid { grid-template-columns: 1fr; }
+      .kpi-value { font-size: 24px; }
+      .hero-big { font-size: 24px; }
+    }
+
+    /* Loading Spinner for Apps Script */
+    .loading-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 64px 20px; text-align: center;
+    }
+    .spinner {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3.5px solid #DCE7E1; border-top-color: #8B7EF8;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-pill:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">PS</div>
+        <div>
+          <div class="brand-title">Payment Sultra</div>
+          <div class="brand-sub">Executive BI Report</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Menu Utama</div>
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-btn" data-page="financing" onclick="navigate('financing')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Summary Financing
+        </button>
+        <button class="nav-btn" data-page="city" onclick="navigate('city')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          City (Sultra)
+        </button>
+        <button class="nav-btn" data-page="channel" onclick="navigate('channel')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Channel
+        </button>
+        <button class="nav-btn" data-page="store" onclick="navigate('store')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/></svg>
+          By Store
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="source-card">
+          <div class="source-title"><span class="live-dot"></span> Google Sheets Sync</div>
+          <div class="source-meta" id="sourceMetaText">
+            Source: <strong>Payment Sultra</strong><br/>
+            Excl. Voucher &amp; RJ<br/>
+            Wilayah: Sulawesi Tenggara
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Global Topbar & Filters -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Buka menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Payment Report Dashboard</h1>
+            <div class="period-subtitle" id="periodSubtitle">
+              <span>Sulawesi Tenggara Executive Overview</span>
+              <span class="period-pill" id="periodBadge">Desember 2026 · 1–24 Des</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <select id="globalYear" class="select-pill" aria-label="Pilih Tahun"></select>
+          <select id="globalMonth" class="select-pill" aria-label="Pilih Bulan"></select>
+          <button class="btn-pill" onclick="exportCurrentCSV()" title="Export tabel ke CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button id="refreshBtn" class="btn-pill primary" onclick="fetchFromAppsScript(true)" title="Muat ulang data terbaru dari Google Sheets">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh Data
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <div id="pageRoot"></div>
+    </main>
+  </div>
+
+  <!-- Floating Tooltip & Toast -->
+  <div class="floating-tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & FORMATTING UTILITIES
+    // =========================================================================
+    const MONTHS_ID = [
+      'Januari','Februari','Maret','April','Mei','Juni',
+      'Juli','Agustus','September','Oktober','November','Desember'
+    ];
+    const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const PALETTE = ['#8B7EF8','#E2833E','#16A34A','#3B82F6','#EC4899','#14B8A6','#F59E0B','#6366F1','#EF4444','#64748B'];
+
+    function daysInMonth(y, m) {
+      return new Date(y, m, 0).getDate();
+    }
+
+    function fmtRp(val, compact = false) {
+      if (val === null || val === undefined || isNaN(val)) return 'N/A';
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(val);
+      if (compact) {
+        if (abs >= 1e12) return `${sign}Rp ${(abs / 1e12).toFixed(2)} T`;
+        if (abs >= 1e9)  return `${sign}Rp ${(abs / 1e9).toFixed(2)} M`;
+        if (abs >= 1e6)  return `${sign}Rp ${(abs / 1e6).toFixed(1)} Jt`;
+        if (abs >= 1e3)  return `${sign}Rp ${(abs / 1e3).toFixed(0)} Rb`;
+        return `${sign}Rp ${Math.round(abs).toLocaleString('id-ID')}`;
+      }
+      return `${sign}Rp ${Math.round(abs).toLocaleString('id-ID')}`;
+    }
+
+    function fmtNum(val) {
+      if (val === null || val === undefined || isNaN(val)) return 'N/A';
+      return Math.round(val).toLocaleString('id-ID');
+    }
+
+    function fmtPct(val, showSign = true) {
+      if (val === null || val === undefined || !isFinite(val)) return 'N/A';
+      const s = showSign && val > 0 ? '+' : '';
+      return `${s}${val.toFixed(1)}%`;
+    }
+
+    function calcGrowth(curr, prev) {
+      if (prev === null || prev === undefined || prev === 0) return null;
+      return ((curr - prev) / Math.abs(prev)) * 100;
+    }
+
+    function deltaHtml(pct, label = '') {
+      if (pct === null || pct === undefined || !isFinite(pct)) {
+        return `<span class="delta-na">N/A</span>${label ? ` <span class="delta-label">${label}</span>` : ''}`;
+      }
+      if (Math.abs(pct) < 0.05) {
+        return `<span class="delta-na">0.0%</span>${label ? ` <span class="delta-label">${label}</span>` : ''}`;
+      }
+      const cls = pct > 0 ? 'delta-up' : 'delta-down';
+      const arrow = pct > 0 ? '▲' : '▼';
+      return `<span class="${cls}">${arrow} ${fmtPct(pct)}</span>${label ? ` <span class="delta-label">${label}</span>` : ''}`;
+    }
+
+    function badgeHtml(pct, suffix = '') {
+      if (pct === null || pct === undefined || !isFinite(pct)) {
+        return `<span class="badge badge-gray">N/A${suffix ? ' ' + suffix : ''}</span>`;
+      }
+      if (Math.abs(pct) < 0.05) {
+        return `<span class="badge badge-gray">0.0%${suffix ? ' ' + suffix : ''}</span>`;
+      }
+      const cls = pct > 0 ? 'badge-green' : 'badge-red';
+      const arrow = pct > 0 ? '↗' : '↘';
+      return `<span class="badge ${cls}">${fmtPct(pct)} ${arrow}${suffix ? ' ' + suffix : ''}</span>`;
+    }
+
+    function limeBadgeHtml(pct) {
+      if (pct === null || pct === undefined || !isFinite(pct)) return `<span class="badge badge-gray">N/A</span>`;
+      if (pct >= 0) return `<span class="badge badge-lime">${fmtPct(pct)} ↗</span>`;
+      return `<span class="badge badge-red">${fmtPct(pct)} ↘</span>`;
+    }
+
+    // =========================================================================
+    // 2. DATA ENGINE (SINGLE SOURCE OF TRUTH)
+    // =========================================================================
+    let RAW_DATA = null;
+    const state = {
+      page: 'dashboard',
+      year: 2026,
+      month: 12,
+      // Dashboard controls
+      trendMetric: 'payment', // 'payment' | 'tx' | 'growth'
+      overviewMode: 'list',   // 'list' | 'donut'
+      mapFinancingFilter: 'ALL',
+      mapCityFilter: 'ALL',
+      selectedCity: 'KENDARI',
+      // Financing page controls (Financing-only: Home Credit, Kredivo, Indodana, dll.)
+      finSearch: '',
+      finSortKey: 'mtd',
+      finSortDir: 'desc',
+      finTrendSelected: [],
+      finMapProvider: 'ALL',
+      finSelectedCity: 'KENDARI',
+      // City page controls
+      citySearch: '',
+      citySortKey: 'mtd',
+      citySortDir: 'desc',
+      cityTrendFilter: 'ALL',
+      cityRankMetric: 'mtd',
+      // Channel page controls
+      chSearch: '',
+      chSortKey: 'mtd',
+      chSortDir: 'desc',
+      chTrendSelected: [],
+      // Store page controls
+      storeCityFilter: 'ALL',
+      storeChannelFilter: 'ALL',
+      storePaymentFilter: 'ALL',
+      storeSearch: '',
+      storeSortKey: 'mtd',
+      storeSortDir: 'desc',
+      selectedStore: null,
+      storeTrendSelected: []
+    };
+
+    function setLoadingState(msg) {
+      document.getElementById('pageRoot').innerHTML = `
+        <div class="card loading-card">
+          <div class="spinner"></div>
+          <div class="state-title">${msg || 'Memuat data dari Google Sheets Payment Sultra...'}</div>
+          <div style="font-size:12.5px;color:var(--text-muted)">Mengagregasi transaksi Sulawesi Tenggara (exclude Voucher &amp; RJ)</div>
+        </div>`;
+    }
+
+    function setErrorState(errMsg) {
+      document.getElementById('pageRoot').innerHTML = `
+        <div class="card state-box">
+          <div class="state-title">Gagal memuat data dari Google Sheets</div>
+          <p style="margin-bottom:14px">${errMsg || 'Terjadi kesalahan saat membaca sheet Data.'}</p>
+          <button class="btn-pill primary" onclick="fetchFromAppsScript(true)">Coba Lagi</button>
+        </div>`;
+    }
+
+    function fetchFromAppsScript(forceRefresh) {
+      const btn = document.getElementById('refreshBtn');
+      if (btn) btn.disabled = true;
+      setLoadingState(forceRefresh ? 'Menyegarkan data terbaru dari Google Sheets...' : 'Memuat data dari Google Sheets Payment Sultra...');
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        if (btn) btn.disabled = false;
+        setErrorState('Environment google.script.run tidak terdeteksi. Pastikan file ini dijalankan melalui Google Apps Script Web App.');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function (jsonStr) {
+          if (btn) btn.disabled = false;
+          try {
+            RAW_DATA = JSON.parse(jsonStr);
+            if (!RAW_DATA.meta || !RAW_DATA.rows || RAW_DATA.rows.length === 0) {
+              setErrorState('Data transaksi kosong setelah filter (exclude Voucher & RJ).');
+              return;
+            }
+            if (!RAW_DATA.meta.years.includes(state.year)) {
+              state.year = RAW_DATA.meta.defaultYear;
+            }
+            if (!forceRefresh) {
+              state.year = RAW_DATA.meta.defaultYear;
+              state.month = RAW_DATA.meta.defaultMonth;
+            }
+            initGlobalSelectors();
+            const metaEl = document.getElementById('sourceMetaText');
+            if (metaEl) {
+              metaEl.innerHTML = `Source: <strong>Payment Sultra</strong><br/>Data s/d: ${RAW_DATA.meta.lastDataDate || '-'}<br/>Excl. Voucher &amp; RJ · Sync: ${RAW_DATA.meta.updatedAt || 'Live'}`;
+            }
+            render();
+            if (forceRefresh) showToast('Data berhasil disegarkan dari Google Sheets');
+          } catch (e) {
+            setErrorState('Gagal mem-parsing respons data: ' + e.message);
+          }
+        })
+        .withFailureHandler(function (err) {
+          if (btn) btn.disabled = false;
+          setErrorState(err && err.message ? err.message : String(err));
+        })
+        .getPaymentData(Boolean(forceRefresh));
+    }
+
+    function initGlobalSelectors() {
+      const ySel = document.getElementById('globalYear');
+      const mSel = document.getElementById('globalMonth');
+      ySel.innerHTML = RAW_DATA.meta.years.slice().reverse().map(y =>
+        `<option value="${y}" ${y === state.year ? 'selected' : ''}>Tahun ${y}</option>`
+      ).join('');
+      mSel.innerHTML = MONTHS_ID.map((name, i) =>
+        `<option value="${i + 1}" ${i + 1 === state.month ? 'selected' : ''}>${name}</option>`
+      ).join('');
+      ySel.onchange = (e) => { state.year = Number(e.target.value); render(); };
+      mSel.onchange = (e) => { state.month = Number(e.target.value); render(); };
+    }
+
+    function getMaxDay(y, m) {
+      const key = `${y}-${String(m).padStart(2, '0')}`;
+      return RAW_DATA.meta.maxDays[key] || 0;
+    }
+
+    function getPrevMonth(y, m) {
+      return m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 };
+    }
+
+    // Core query: returns rows matching (y, m) using equivalent-day slice when comparing against partial month
+    function getMonthRows(y, m, maxDayLimit = null) {
+      const dim = daysInMonth(y, m);
+      if (maxDayLimit && maxDayLimit < dim && RAW_DATA.partialSlices) {
+        const key = `${y}-${String(m).padStart(2, '0')}|${maxDayLimit}`;
+        if (RAW_DATA.partialSlices[key]) return RAW_DATA.partialSlices[key];
+      }
+      return RAW_DATA.rows.filter(r => r[0] === y && r[1] === m);
+    }
+
+    function filterRows(rows, opts = {}) {
+      const { payment, type2, city, channel, store, onlyFinancing } = opts;
+      const dims = RAW_DATA.dims;
+      const finIdx = dims.payments.indexOf('FINANCING');
+      return rows.filter(r => {
+        if (onlyFinancing && r[2] !== finIdx) return false;
+        if (payment && payment !== 'ALL' && dims.payments[r[2]] !== payment) return false;
+        if (type2 && type2 !== 'ALL' && dims.type2s[r[3]] !== type2) return false;
+        if (city && city !== 'ALL' && dims.cities[r[4]] !== city) return false;
+        if (channel && channel !== 'ALL' && dims.channels[r[5]] !== channel) return false;
+        if (store && store !== 'ALL' && dims.stores && dims.stores[r[6]] !== store) return false;
+        return true;
+      });
+    }
+
+    function sumRows(rows) {
+      let amt = 0, tx = 0;
+      for (let i = 0; i < rows.length; i++) {
+        amt += rows[i][7];
+        tx += rows[i][8];
+      }
+      return { amt, tx };
+    }
+
+    // Group breakdown with full MTD, Estimate, MoM, YoY, GAP MoM, GAP YoY, Share, Tx, AvgTx
+    function computeBreakdown(groupField, filterOpts = {}) {
+      const y = state.year, m = state.month;
+      const maxD = getMaxDay(y, m);
+      const dim = daysInMonth(y, m);
+      const prev = getPrevMonth(y, m);
+
+      const currRows = filterRows(getMonthRows(y, m), filterOpts);
+      const prevRows = filterRows(getMonthRows(prev.y, prev.m, maxD < dim ? maxD : null), filterOpts);
+      const yoyRows  = filterRows(getMonthRows(y - 1, m, maxD < dim ? maxD : null), filterOpts);
+
+      const fieldIdx = groupField === 'PAYMENT' ? 2 : groupField === 'TYPE2' ? 3 : groupField === 'CITY' ? 4 : groupField === 'CHANNEL' ? 5 : 6;
+      const dimArr = groupField === 'PAYMENT' ? RAW_DATA.dims.payments
+                   : groupField === 'TYPE2' ? RAW_DATA.dims.type2s
+                   : groupField === 'CITY' ? RAW_DATA.dims.cities
+                   : groupField === 'CHANNEL' ? RAW_DATA.dims.channels
+                   : (RAW_DATA.dims.stores || []);
+
+      const map = new Map();
+      const ensure = (name) => {
+        if (!map.has(name)) {
+          const meta = (groupField === 'STORE' && RAW_DATA.dims.storeMeta && RAW_DATA.dims.storeMeta[name]) || {};
+          map.set(name, { name, code: meta.code || '', city: meta.city || '', channel: meta.channel || '', mtd: 0, tx: 0, prevMtd: 0, prevTx: 0, yoyMtd: 0, yoyTx: 0 });
+        }
+        return map.get(name);
+      };
+
+      currRows.forEach(r => { const o = ensure(dimArr[r[fieldIdx]]); o.mtd += r[7]; o.tx += r[8]; });
+      prevRows.forEach(r => { const o = ensure(dimArr[r[fieldIdx]]); o.prevMtd += r[7]; o.prevTx += r[8]; });
+      yoyRows.forEach(r => { const o = ensure(dimArr[r[fieldIdx]]); o.yoyMtd += r[7]; o.yoyTx += r[8]; });
+
+      const totalMtd = currRows.reduce((s, r) => s + r[7], 0);
+      const prevTotalMtd = prevRows.reduce((s, r) => s + r[7], 0);
+
+      const items = Array.from(map.values())
+        .filter(o => o.mtd > 0 || o.prevMtd > 0 || o.yoyMtd > 0)
+        .map(o => {
+          const est = maxD > 0 ? (o.mtd / maxD) * dim : 0;
+          const gapMom = o.prevMtd > 0 ? (o.mtd - o.prevMtd) : null;
+          const mom = calcGrowth(o.mtd, o.prevMtd);
+          const gapYoy = o.yoyMtd > 0 ? (o.mtd - o.yoyMtd) : null;
+          const yoy = calcGrowth(o.mtd, o.yoyMtd);
+          const share = totalMtd > 0 ? (o.mtd / totalMtd) * 100 : 0;
+          const prevShare = prevTotalMtd > 0 ? (o.prevMtd / prevTotalMtd) * 100 : 0;
+          const shareDelta = prevTotalMtd > 0 ? (share - prevShare) : null;
+          const avgTx = o.tx > 0 ? o.mtd / o.tx : 0;
+          return { ...o, est, gapMom, mom, gapYoy, yoy, share, prevShare, shareDelta, avgTx };
+        })
+        .sort((a, b) => b.mtd - a.mtd);
+
+      return { items, totalMtd, maxD, dim };
+    }
+
+    function computeOverallKPIs(filterOpts = {}) {
+      const y = state.year, m = state.month;
+      const maxD = getMaxDay(y, m);
+      const dim = daysInMonth(y, m);
+      const prev = getPrevMonth(y, m);
+
+      const curr = sumRows(filterRows(getMonthRows(y, m), filterOpts));
+      const prevEq = sumRows(filterRows(getMonthRows(prev.y, prev.m, maxD < dim ? maxD : null), filterOpts));
+      const prevFull = sumRows(filterRows(getMonthRows(prev.y, prev.m), filterOpts));
+      const yoyEq = sumRows(filterRows(getMonthRows(y - 1, m, maxD < dim ? maxD : null), filterOpts));
+
+      const est = maxD > 0 ? (curr.amt / maxD) * dim : 0;
+      const estVsPrev = prevFull.amt > 0 ? ((est - prevFull.amt) / prevFull.amt) * 100 : null;
+      const estGapPrev = prevFull.amt > 0 ? (est - prevFull.amt) : null;
+
+      const avg = curr.tx > 0 ? curr.amt / curr.tx : 0;
+      const prevAvg = prevEq.tx > 0 ? prevEq.amt / prevEq.tx : 0;
+
+      return {
+        mtd: curr.amt,
+        tx: curr.tx,
+        est,
+        estVsPrev,
+        estGapPrev,
+        prevMtd: prevEq.amt,
+        prevFullMtd: prevFull.amt,
+        yoyMtd: yoyEq.amt,
+        gapMom: prevEq.amt > 0 ? curr.amt - prevEq.amt : null,
+        mom: calcGrowth(curr.amt, prevEq.amt),
+        gapYoy: yoyEq.amt > 0 ? curr.amt - yoyEq.amt : null,
+        yoy: calcGrowth(curr.amt, yoyEq.amt),
+        txMom: calcGrowth(curr.tx, prevEq.tx),
+        txYoy: calcGrowth(curr.tx, yoyEq.tx),
+        avg,
+        avgMom: calcGrowth(avg, prevAvg),
+        maxD,
+        dim
+      };
+    }
+
+    function computeMonthlySeries(year, filterOpts = {}) {
+      const series = [];
+      for (let m = 1; m <= 12; m++) {
+        const curr = sumRows(filterRows(getMonthRows(year, m), filterOpts));
+        const maxD = getMaxDay(year, m);
+        const dim = daysInMonth(year, m);
+        const prev = getPrevMonth(year, m);
+        const prevEq = sumRows(filterRows(getMonthRows(prev.y, prev.m, maxD < dim && maxD > 0 ? maxD : null), filterOpts));
+        const yoyEq = sumRows(filterRows(getMonthRows(year - 1, m, maxD < dim && maxD > 0 ? maxD : null), filterOpts));
+        const est = maxD > 0 ? (curr.amt / maxD) * dim : 0;
+        series.push({
+          month: m,
+          label: MONTHS_SHORT[m - 1],
+          fullLabel: MONTHS_ID[m - 1],
+          amt: curr.amt,
+          est,
+          tx: curr.tx,
+          yoyAmt: yoyEq.amt,
+          mom: calcGrowth(curr.amt, prevEq.amt),
+          yoy: calcGrowth(curr.amt, yoyEq.amt),
+          maxD, dim
+        });
+      }
+      return series;
+    }
+
+    // =========================================================================
+    // 3. TOOLTIP, TOAST & NAVIGATION HELPERS
+    // =========================================================================
+    const tooltipEl = document.getElementById('tooltip');
+    function showTooltip(evt, html) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.classList.add('visible');
+      moveTooltip(evt);
+    }
+    function moveTooltip(evt) {
+      const pad = 14;
+      let x = evt.clientX + pad;
+      let y = evt.clientY - 16;
+      const rect = tooltipEl.getBoundingClientRect();
+      if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+      if (y + rect.height > window.innerHeight - 10) y = window.innerHeight - rect.height - 10;
+      if (y < 10) y = 10;
+      tooltipEl.style.left = x + 'px';
+      tooltipEl.style.top = y + 'px';
+    }
+    function hideTooltip() {
+      tooltipEl.classList.remove('visible');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+    }
+
+    function navigate(page) {
+      state.page = page;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.page === page);
+      });
+      toggleSidebar(false);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectMonthFromChart(m) {
+      state.month = m;
+      document.getElementById('globalMonth').value = String(m);
+      render();
+      showToast(`Periode diubah ke ${MONTHS_ID[m - 1]} ${state.year}`);
+    }
+
+    // =========================================================================
+    // 4. SVG VISUALIZATION BUILDERS
+    // =========================================================================
+    // A. Main Monthly Bar + Line Combo Chart (Reference "Total Profit Overview" style)
+    function renderMainTrendSVG(series, metric, activeMonth) {
+      const W = 740, H = 260, padL = 58, padR = 18, padT = 26, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = series.map(s => metric === 'payment' ? s.amt : metric === 'tx' ? s.tx : (s.mom ?? 0));
+      const yoyVals = series.map(s => metric === 'payment' ? s.yoyAmt : 0);
+
+      let minV = 0, maxV = 1;
+      if (metric === 'growth') {
+        const finite = vals.filter(v => isFinite(v));
+        minV = Math.min(-20, ...finite, 0);
+        maxV = Math.max(20, ...finite, 0);
+        const span = Math.max(10, maxV - minV);
+        minV = Math.floor((minV - span * 0.1) / 10) * 10;
+        maxV = Math.ceil((maxV + span * 0.1) / 10) * 10;
+      } else {
+        maxV = Math.max(1, ...vals, ...(metric === 'payment' ? yoyVals : [0])) * 1.12;
+      }
+
+      const yScale = (v) => padT + plotH - ((v - minV) / (maxV - minV || 1)) * plotH;
+      const zeroY = yScale(0);
+      const stepX = plotW / 12;
+      const barW = Math.min(36, stepX * 0.66);
+
+      // Grid lines
+      const ticks = 5;
+      let gridHtml = '';
+      for (let i = 0; i <= ticks; i++) {
+        const v = minV + ((maxV - minV) / ticks) * i;
+        const y = yScale(v);
+        let lbl = '';
+        if (metric === 'payment') lbl = v >= 1e9 ? `${(v/1e9).toFixed(0)}M` : v >= 1e6 ? `${(v/1e6).toFixed(0)}Jt` : '0';
+        else if (metric === 'tx') lbl = v >= 1e3 ? `${(v/1e3).toFixed(1)}k` : `${Math.round(v)}`;
+        else lbl = `${Math.round(v)}%`;
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 ? '#CBD5E1' : '#EEF2F0'}" stroke-dasharray="${v === 0 ? '' : '3 3'}" />
+          <text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#6B7280" class="tabular">${lbl}</text>`;
+      }
+
+      // Bars
+      let barsHtml = '';
+      series.forEach((s, i) => {
+        const cx = padL + stepX * i + stepX / 2;
+        const x = cx - barW / 2;
+        const v = vals[i];
+        const isActive = s.month === activeMonth;
+        let yTop = yScale(Math.max(0, v));
+        let yBot = yScale(Math.min(0, v));
+        let bh = Math.max(2, yBot - yTop);
+
+        let fillUrl = isActive ? 'url(#barActiveGrad)' : 'url(#barGrayStripe)';
+        if (metric === 'growth' && v < 0) fillUrl = isActive ? '#DC2626' : '#FCA5A5';
+        if (metric === 'growth' && v >= 0 && isActive) fillUrl = '#16A34A';
+
+        const ttPayload = encodeURIComponent(JSON.stringify({
+          title: `${s.fullLabel} ${state.year}${s.maxD < s.dim && s.maxD > 0 ? ` (1–${s.maxD} ${s.label})` : ''}`,
+          mtd: fmtRp(s.amt),
+          est: fmtRp(s.est),
+          tx: fmtNum(s.tx),
+          mom: fmtPct(s.mom),
+          yoy: fmtPct(s.yoy)
+        }));
+
+        barsHtml += `
+          <g class="chart-bar-g" style="cursor:pointer"
+             onclick="selectMonthFromChart(${s.month})"
+             onmousemove="showBarTooltip(event, '${ttPayload}')"
+             onmouseleave="hideTooltip()">
+            <rect x="${x}" y="${yTop}" width="${barW}" height="${bh}" rx="6" fill="${fillUrl}" />
+            ${isActive && metric !== 'growth' ? `<rect x="${x}" y="${yTop}" width="${barW}" height="10" rx="4" fill="#F09E5B" opacity="0.55" /><circle cx="${cx}" cy="${yTop}" r="5" fill="#E2833E" stroke="#FFFFFF" stroke-width="2.5" />` : ''}
+            <text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="12" font-weight="${isActive ? '700' : '500'}" fill="${isActive ? '#111827' : '#6B7280'}">${s.label}</text>
+          </g>`;
+      });
+
+      // YoY Comparison Line Overlay (on Monthly Payment view)
+      let lineHtml = '';
+      if (metric === 'payment' && yoyVals.some(v => v > 0)) {
+        const pts = series.map((s, i) => `${padL + stepX * i + stepX / 2},${yScale(s.yoyAmt)}`).join(' ');
+        const dots = series.map((s, i) => {
+          const cx = padL + stepX * i + stepX / 2;
+          const cy = yScale(s.yoyAmt);
+          return `<circle cx="${cx}" cy="${cy}" r="${s.month === activeMonth ? 4.5 : 3}" fill="#FFFFFF" stroke="#8B7EF8" stroke-width="2" />`;
+        }).join('');
+        lineHtml = `
+          <polyline fill="none" stroke="#8B7EF8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" points="${pts}" opacity="0.9" />
+          ${dots}`;
+      }
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">
+          <defs>
+            <pattern id="barGrayStripe" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="#EEF2F0" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#E2E8E5" stroke-width="2.2" />
+            </pattern>
+            <pattern id="barActiveGrad" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="#E2833E" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#D1722E" stroke-width="2" />
+            </pattern>
+          </defs>
+          ${gridHtml}
+          ${barsHtml}
+          ${lineHtml}
+        </svg>`;
+    }
+
+    function showBarTooltip(evt, encoded) {
+      const d = JSON.parse(decodeURIComponent(encoded));
+      showTooltip(evt, `
+        <div class="tt-title">${d.title}</div>
+        <div class="tt-row"><span>Payment MTD</span><span class="tt-val tabular">${d.mtd}</span></div>
+        <div class="tt-row"><span>Estimate</span><span class="tt-val tabular">${d.est}</span></div>
+        <div class="tt-row"><span>Transaksi</span><span class="tt-val tabular">${d.tx}</span></div>
+        <div class="tt-row"><span>MoM / YoY</span><span class="tt-val tabular">${d.mom} · ${d.yoy}</span></div>
+      `);
+    }
+
+    // B. Purple Smooth Area Chart (Reference "Customer Orders" style)
+    function renderPurpleAreaSVG(series, activeMonth) {
+      const W = 380, H = 155, padL = 14, padR = 14, padT = 32, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      // Show last 8 months ending at activeMonth (or Jan..activeMonth if < 8)
+      const startM = Math.max(1, Math.min(activeMonth - 7, 5));
+      const slice = series.slice(startM - 1, Math.min(12, startM + 7));
+      const maxTx = Math.max(1, ...slice.map(s => s.tx)) * 1.18;
+      const minTx = Math.min(...slice.map(s => s.tx)) * 0.72;
+
+      const pts = slice.map((s, i) => ({
+        ...s,
+        x: padL + (i / Math.max(1, slice.length - 1)) * plotW,
+        y: padT + plotH - ((s.tx - minTx) / (maxTx - minTx || 1)) * plotH
+      }));
+
+      // Smooth cubic path
+      let d = `M ${pts[0].x},${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i], p1 = pts[i + 1];
+        const mx = (p0.x + p1.x) / 2;
+        d += ` C ${mx},${p0.y} ${mx},${p1.y} ${p1.x},${p1.y}`;
+      }
+      const areaD = `${d} L ${pts[pts.length - 1].x},${padT + plotH} L ${pts[0].x},${padT + plotH} Z`;
+      const activePt = pts.find(p => p.month === activeMonth) || pts[pts.length - 1];
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+          <defs>
+            <linearGradient id="purpleAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8B7EF8" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#8B7EF8" stop-opacity="0.01" />
+            </linearGradient>
+            <linearGradient id="purpleColGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8B7EF8" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#8B7EF8" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#purpleAreaGrad)" />
+          <rect x="${activePt.x - 16}" y="${activePt.y}" width="32" height="${padT + plotH - activePt.y}" rx="6" fill="url(#purpleColGrad)" />
+          <path d="${d}" fill="none" stroke="#8B7EF8" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="${activePt.x}" cy="${activePt.y}" r="5" fill="#8B7EF8" stroke="#FFFFFF" stroke-width="2.5" />
+          <g transform="translate(${Math.min(W - 44, Math.max(44, activePt.x))}, ${Math.max(14, activePt.y - 22)})">
+            <rect x="-32" y="-12" width="64" height="22" rx="8" fill="#FFFFFF" stroke="#E5E7EB" />
+            <text x="0" y="3" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827" class="tabular">${fmtNum(activePt.tx)}</text>
+          </g>
+          ${pts.map(p => `
+            <text x="${p.x}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="${p.month === activeMonth ? '700' : '500'}" fill="${p.month === activeMonth ? '#111827' : '#6B7280'}" style="cursor:pointer" onclick="selectMonthFromChart(${p.month})">${p.label}</text>
+          `).join('')}
+        </svg>`;
+    }
+
+    // C. Donut Chart SVG
+    function renderDonutSVG(items, centerLabel, centerVal) {
+      const top = items.slice(0, 6);
+      const otherAmt = items.slice(6).reduce((s, x) => s + x.mtd, 0);
+      const slices = otherAmt > 0 ? [...top, { name: 'Lainnya', mtd: otherAmt, share: items.slice(6).reduce((s, x) => s + x.share, 0) }] : top;
+      const total = slices.reduce((s, x) => s + x.mtd, 0) || 1;
+      const R = 68, r = 45, cx = 90, cy = 90;
+      let startAngle = -Math.PI / 2;
+
+      const paths = slices.map((sl, idx) => {
+        const angle = (sl.mtd / total) * Math.PI * 2;
+        const endAngle = startAngle + angle;
+        const largeArc = angle > Math.PI ? 1 : 0;
+        const x1 = cx + R * Math.cos(startAngle), y1 = cy + R * Math.sin(startAngle);
+        const x2 = cx + R * Math.cos(endAngle), y2 = cy + R * Math.sin(endAngle);
+        const x3 = cx + r * Math.cos(endAngle), y3 = cy + r * Math.sin(endAngle);
+        const x4 = cx + r * Math.cos(startAngle), y4 = cy + r * Math.sin(startAngle);
+        startAngle = endAngle;
+        const color = PALETTE[idx % PALETTE.length];
+        const pathD = angle >= Math.PI * 1.999
+          ? `M ${cx} ${cy - R} A ${R} ${R} 0 1 1 ${cx - 0.01} ${cy - R} Z M ${cx} ${cy - r} A ${r} ${r} 0 1 0 ${cx - 0.01} ${cy - r} Z`
+          : `M ${x1} ${y1} A ${R} ${R} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${r} ${r} 0 ${largeArc} 0 ${x4} ${y4} Z`;
+        const tt = encodeURIComponent(JSON.stringify({ title: sl.name, mtd: fmtRp(sl.mtd), share: sl.share.toFixed(1) + '%' }));
+        return `<path d="${pathD}" fill="${color}" stroke="#FFFFFF" stroke-width="1.5" style="cursor:pointer"
+                  onmousemove="showSimpleTooltip(event,'${tt}')" onmouseleave="hideTooltip()" />`;
+      }).join('');
+
+      return `
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center">
+          <svg viewBox="0 0 180 180" style="width:175px;height:175px;flex-shrink:0">
+            ${paths}
+            <text x="90" y="85" text-anchor="middle" font-size="11" fill="#6B7280">${centerLabel}</text>
+            <text x="90" y="103" text-anchor="middle" font-size="14" font-weight="700" fill="#111827" class="tabular">${centerVal}</text>
+          </svg>
+          <div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:7px">
+            ${slices.map((sl, idx) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px">
+                <div style="display:flex;align-items:center;gap:7px;min-width:0">
+                  <span class="dot" style="background:${PALETTE[idx % PALETTE.length]};flex-shrink:0"></span>
+                  <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#374151">${sl.name}</span>
+                </div>
+                <span class="tabular" style="font-weight:600;color:#111827">${sl.share.toFixed(1)}%</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    function showSimpleTooltip(evt, encoded) {
+      const d = JSON.parse(decodeURIComponent(encoded));
+      showTooltip(evt, `
+        <div class="tt-title">${d.title}</div>
+        <div class="tt-row"><span>Payment MTD</span><span class="tt-val tabular">${d.mtd}</span></div>
+        <div class="tt-row"><span>Share</span><span class="tt-val tabular">${d.share}</span></div>
+      `);
+    }
+
+    // D. Multi-Series Monthly Line Chart (for Financing, City, Channel comparison)
+    function renderMultiLineSVG(seriesList, activeMonth) {
+      const W = 720, H = 250, padL = 56, padR = 20, padT = 20, padB = 32;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const allVals = seriesList.flatMap(s => s.points.map(p => p.amt));
+      const maxV = Math.max(1, ...allVals) * 1.12;
+      const stepX = plotW / 11;
+      const yScale = v => padT + plotH - (v / maxV) * plotH;
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxV / 4) * i;
+        const y = yScale(v);
+        const lbl = v >= 1e9 ? `${(v/1e9).toFixed(1)}M` : v >= 1e6 ? `${(v/1e6).toFixed(0)}Jt` : '0';
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#EEF2F0" stroke-dasharray="3 3" />
+                 <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6B7280" class="tabular">${lbl}</text>`;
+      }
+
+      const activeX = padL + (activeMonth - 1) * stepX;
+      let lines = `<line x1="${activeX}" y1="${padT}" x2="${activeX}" y2="${padT + plotH}" stroke="#E2833E" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7" />`;
+
+      seriesList.forEach((s, sIdx) => {
+        const color = PALETTE[sIdx % PALETTE.length];
+        const pts = s.points.map((p, i) => `${padL + i * stepX},${yScale(p.amt)}`).join(' ');
+        lines += `<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+        s.points.forEach((p, i) => {
+          const cx = padL + i * stepX, cy = yScale(p.amt);
+          const tt = encodeURIComponent(JSON.stringify({
+            title: `${s.name} · ${p.fullLabel} ${state.year}`,
+            mtd: fmtRp(p.amt),
+            est: fmtRp(p.est),
+            tx: fmtNum(p.tx),
+            mom: fmtPct(p.mom),
+            yoy: fmtPct(p.yoy)
+          }));
+          lines += `<circle cx="${cx}" cy="${cy}" r="${p.month === activeMonth ? 5 : 3.5}" fill="#FFFFFF" stroke="${color}" stroke-width="2.2" style="cursor:pointer"
+                      onclick="selectMonthFromChart(${p.month})"
+                      onmousemove="showBarTooltip(event,'${tt}')" onmouseleave="hideTooltip()" />`;
+        });
+      });
+
+      const xLabels = MONTHS_SHORT.map((lbl, i) =>
+        `<text x="${padL + i * stepX}" y="${H - 8}" text-anchor="middle" font-size="11.5" font-weight="${i + 1 === activeMonth ? '700' : '500'}" fill="${i + 1 === activeMonth ? '#111827' : '#6B7280'}">${lbl}</text>`
+      ).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}${lines}${xLabels}</svg>`;
+    }
+
+    // =========================================================================
+    // 5. SOUTHEAST SULAWESI (SULTRA) GEOGRAPHIC SVG MAP
+    // =========================================================================
+    const SULTRA_PATHS = {
+      KOLAKA:  'M 57.5,42.0 L 93.6,45.3 L 131.1,60.8 L 154.7,89.4 L 176.9,119.1 L 190.8,148.9 L 200.6,185.2 L 210.3,221.6 L 196.4,251.3 L 171.4,261.2 L 149.2,248.0 L 135.3,226.0 L 146.4,207.2 L 154.7,188.5 L 145.0,170.9 L 126.9,157.7 L 103.3,137.9 L 75.6,115.8 L 57.5,89.4 L 51.9,63.0 Z',
+      KENDARI: 'M 154.7,89.4 L 193.6,64.1 L 232.5,67.4 L 254.7,89.4 L 257.5,111.4 L 279.7,130.1 L 307.5,155.5 L 324.2,164.3 L 301.9,170.9 L 285.3,174.2 L 310.3,188.5 L 326.9,206.1 L 315.8,221.6 L 285.3,226.0 L 254.7,219.4 L 226.9,226.0 L 210.3,221.6 L 200.6,185.2 L 190.8,148.9 L 176.9,119.1 Z',
+      WAWONII: 'M 343.6,170.9 L 365.8,167.6 L 379.7,179.7 L 371.4,192.9 L 349.2,190.7 L 339.4,181.9 Z',
+      KABAENA: 'M 186.7,285.4 L 210.3,294.3 L 215.8,314.1 L 200.6,328.4 L 182.5,318.5 L 176.9,298.7 Z',
+      MUNA:    'M 265.8,234.8 L 301.9,239.2 L 313.1,256.8 L 307.5,281.0 L 293.6,305.3 L 271.4,318.5 L 246.4,307.5 L 240.8,283.2 L 251.9,259.0 Z',
+      BUTON:   'M 335.3,219.4 L 365.8,228.2 L 382.5,252.4 L 371.4,278.8 L 354.7,303.1 L 343.6,327.3 L 324.2,347.1 L 296.4,358.1 L 279.7,344.9 L 288.1,325.1 L 310.3,307.5 L 324.2,283.2 L 326.9,256.8 L 321.4,234.8 Z',
+      WANGI:   'M 415.8,307.5 L 432.5,309.7 L 435.3,320.7 L 418.6,318.5 Z',
+      KALEDUPA:'M 443.6,328.4 L 457.5,331.7 L 454.7,340.5 L 440.8,337.2 Z',
+      TOMIA:   'M 465.8,353.7 L 479.7,355.9 L 476.9,364.8 L 463.1,362.6 Z',
+      BINONGKO:'M 478.3,375.8 L 492.2,378.0 L 488.1,387.9 L 474.2,384.6 Z'
+    };
+
+    const CITY_ANCHORS = {
+      KENDARI: { x: 278.3, y: 167.6, boxX: 332, boxY: 74,  label: 'Kendari', color: '#8B7EF8' },
+      KOLAKA:  { x: 151.9, y: 175.3, boxX: 16,  boxY: 272, label: 'Kolaka',  color: '#A78BFA' },
+      BUTON:   { x: 307.5, y: 327.3, boxX: 356, boxY: 256, label: 'Buton',   color: '#C4B5FD' }
+    };
+
+    function renderSultraMapSVG(cityItems, selectedCity, onClickFnName) {
+      const byName = {};
+      cityItems.forEach(c => { byName[c.name] = c; });
+      const maxMtd = Math.max(1, ...cityItems.map(c => c.mtd));
+
+      function regionFill(cityName) {
+        const d = byName[cityName];
+        if (!d || d.mtd <= 0) return '#E5E9EC';
+        if (selectedCity === cityName) return '#7C6DF2';
+        const ratio = d.mtd / maxMtd;
+        if (ratio > 0.65) return '#9385F9';
+        if (ratio > 0.25) return '#B1A6FC';
+        return '#CDC5FD';
+      }
+
+      const markersHtml = ['KENDARI', 'KOLAKA', 'BUTON'].map(cityName => {
+        const d = byName[cityName] || { name: cityName, mtd: 0, est: 0, share: 0, mom: null, yoy: null, tx: 0 };
+        const a = CITY_ANCHORS[cityName];
+        const isSel = selectedCity === cityName;
+        const rPulse = Math.max(6, Math.min(13, 6 + (d.mtd / maxMtd) * 7));
+        const dotColor = d.mom === null ? '#94A3B8' : d.mom >= 0 ? '#4ADE80' : '#F87171';
+        const tt = encodeURIComponent(JSON.stringify({
+          title: `${a.label} — Sulawesi Tenggara`,
+          mtd: fmtRp(d.mtd),
+          est: fmtRp(d.est),
+          share: `${d.share.toFixed(1)}%`,
+          mom: fmtPct(d.mom),
+          yoy: fmtPct(d.yoy),
+          tx: fmtNum(d.tx)
+        }));
+
+        // Connector line from box center to city anchor
+        const bxCenter = a.boxX + 82;
+        const byCenter = a.boxY + 28;
+
+        return `
+          <g class="map-callout" onclick="${onClickFnName}('${cityName}')"
+             onmousemove="showCityTooltip(event,'${tt}')" onmouseleave="hideTooltip()">
+            <line x1="${a.x}" y1="${a.y}" x2="${bxCenter}" y2="${byCenter}" stroke="#141619" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.45" />
+            <circle cx="${a.x}" cy="${a.y}" r="${rPulse + 4}" fill="${dotColor}" opacity="0.24" />
+            <circle cx="${a.x}" cy="${a.y}" r="${Math.max(4.5, rPulse * 0.55)}" fill="${isSel ? '#141619' : '#FFFFFF'}" stroke="${dotColor}" stroke-width="2.6" />
+            <g transform="translate(${a.boxX}, ${a.boxY})">
+              <rect width="164" height="56" rx="13" fill="#141619" stroke="${isSel ? '#C7F76E' : 'rgba(255,255,255,0.12)'}" stroke-width="${isSel ? '2' : '1'}" />
+              <circle cx="18" cy="20" r="6" fill="${dotColor}" />
+              <text x="31" y="23" font-size="12" font-weight="600" fill="#E5E7EB">${a.label}</text>
+              <text x="152" y="23" text-anchor="end" font-size="11" font-weight="600" fill="${d.mom === null ? '#9CA3AF' : d.mom >= 0 ? '#C7F76E' : '#FCA5A5'}" class="tabular">${fmtPct(d.mom)}</text>
+              <text x="14" y="44" font-size="13.5" font-weight="700" fill="#FFFFFF" class="tabular">${fmtRp(d.mtd, true)}</text>
+              <text x="152" y="43" text-anchor="end" font-size="11" fill="#9CA3AF" class="tabular">${d.share.toFixed(1)}%</text>
+            </g>
+          </g>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 540 410" class="map-svg" role="img" aria-label="Peta Performa Payment Sulawesi Tenggara">
+          <!-- Subtle Sea Labels -->
+          <text x="36" y="210" font-size="11" fill="#94A3B8" font-style="italic">Teluk Bone</text>
+          <text x="382" y="138" font-size="11" fill="#94A3B8" font-style="italic">Laut Banda</text>
+          <text x="228" y="378" font-size="10.5" fill="#94A3B8" font-style="italic">Laut Flores</text>
+
+          <!-- Surrounding Islands (Context) -->
+          <path d="${SULTRA_PATHS.WAWONII}" fill="#E5E9EC" stroke="#FFFFFF" stroke-width="1.5" />
+          <path d="${SULTRA_PATHS.KABAENA}" fill="#E5E9EC" stroke="#FFFFFF" stroke-width="1.5" />
+          <path d="${SULTRA_PATHS.MUNA}" fill="#E5E9EC" stroke="#FFFFFF" stroke-width="1.5" />
+          <path d="${SULTRA_PATHS.WANGI}" fill="#E5E9EC" stroke="#FFFFFF" stroke-width="1.2" />
+          <path d="${SULTRA_PATHS.KALEDUPA}" fill="#E5E9EC" stroke="#FFFFFF" stroke-width="1.2" />
+          <path d="${SULTRA_PATHS.TOMIA}" fill="#E5E9EC" stroke="#FFFFFF" stroke-width="1.2" />
+          <path d="${SULTRA_PATHS.BINONGKO}" fill="#E5E9EC" stroke="#FFFFFF" stroke-width="1.2" />
+          <text x="456" y="399" font-size="10" fill="#94A3B8" text-anchor="middle">Wakatobi</text>
+          <text x="276" y="280" font-size="10" fill="#94A3B8" text-anchor="middle">Muna</text>
+
+          <!-- Primary Active Regions: Kolaka, Kendari, Buton -->
+          <path d="${SULTRA_PATHS.KOLAKA}" class="map-region" fill="${regionFill('KOLAKA')}" stroke="#FFFFFF" stroke-width="2"
+                onclick="${onClickFnName}('KOLAKA')" />
+          <path d="${SULTRA_PATHS.KENDARI}" class="map-region" fill="${regionFill('KENDARI')}" stroke="#FFFFFF" stroke-width="2"
+                onclick="${onClickFnName}('KENDARI')" />
+          <path d="${SULTRA_PATHS.BUTON}" class="map-region" fill="${regionFill('BUTON')}" stroke="#FFFFFF" stroke-width="2"
+                onclick="${onClickFnName}('BUTON')" />
+
+          <!-- Floating Dark Callout Cards -->
+          ${markersHtml}
+        </svg>`;
+    }
+
+    function showCityTooltip(evt, encoded) {
+      const d = JSON.parse(decodeURIComponent(encoded));
+      showTooltip(evt, `
+        <div class="tt-title">${d.title}</div>
+        <div class="tt-row"><span>Payment MTD</span><span class="tt-val tabular">${d.mtd}</span></div>
+        <div class="tt-row"><span>Estimated</span><span class="tt-val tabular">${d.est}</span></div>
+        <div class="tt-row"><span>Kontribusi</span><span class="tt-val tabular">${d.share}</span></div>
+        <div class="tt-row"><span>MoM / YoY</span><span class="tt-val tabular">${d.mom} · ${d.yoy}</span></div>
+        <div class="tt-row"><span>Transaksi</span><span class="tt-val tabular">${d.tx}</span></div>
+      `);
+    }
+
+    // =========================================================================
+    // 6. PAGE RENDERERS
+    // =========================================================================
+    function updateHeaderMeta() {
+      const titles = {
+        dashboard: 'Payment Report Dashboard',
+        financing: 'Summary Financing',
+        city: 'City Performance — Sulawesi Tenggara',
+        channel: 'Channel Performance',
+        store: 'Store Performance — Sulawesi Tenggara'
+      };
+      document.getElementById('pageTitle').textContent = titles[state.page] || 'Payment Report Dashboard';
+      const maxD = getMaxDay(state.year, state.month);
+      const dim = daysInMonth(state.year, state.month);
+      const periodText = maxD > 0
+        ? `${MONTHS_ID[state.month - 1]} ${state.year} · 1–${maxD} ${MONTHS_SHORT[state.month - 1]} (${maxD}/${dim} Hari)`
+        : `${MONTHS_ID[state.month - 1]} ${state.year} · Data Kosong`;
+      document.getElementById('periodBadge').textContent = periodText;
+    }
+
+    // --- PAGE 1: DASHBOARD ---
+    function renderDashboard() {
+      const kpi = computeOverallKPIs();
+      if (kpi.mtd === 0 && kpi.tx === 0) {
+        return `<div class="card state-box"><div class="state-title">Tidak ada data transaksi pada ${MONTHS_ID[state.month - 1]} ${state.year}</div><p>Silakan pilih bulan atau tahun lain pada filter di atas.</p></div>`;
+      }
+
+      const payBreak = computeBreakdown('PAYMENT');
+      const bestPay = payBreak.items[0] || { name: 'N/A', mtd: 0, share: 0, shareDelta: null };
+      const secondPay = payBreak.items[1] || null;
+      const monthly = computeMonthlySeries(state.year);
+
+      // Map filtered breakdown
+      const mapFilterOpts = {
+        payment: state.mapFinancingFilter,
+        city: state.mapCityFilter
+      };
+      const cityBreak = computeBreakdown('CITY', mapFilterOpts);
+      const allCityBreak = computeBreakdown('CITY', { payment: state.mapFinancingFilter });
+      const topCity = cityBreak.items[0] || { name: 'N/A', mtd: 0, mom: null, share: 0 };
+      const selCityObj = allCityBreak.items.find(c => c.name === state.selectedCity) || topCity;
+      const selCityPayBreak = computeBreakdown('PAYMENT', { city: selCityObj.name });
+
+      // Insights
+      const withMom = payBreak.items.filter(x => x.mom !== null && x.mtd > 0);
+      const highestGrowthPay = withMom.slice().sort((a, b) => b.mom - a.mom)[0];
+      const biggestDeclinePay = withMom.slice().sort((a, b) => a.mom - b.mom)[0];
+
+      const pctElapsed = kpi.dim > 0 ? Math.round((kpi.maxD / kpi.dim) * 100) : 100;
+
+      return `
+        <!-- 6 Main KPI Cards -->
+        <section class="kpi-grid-6">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Payment MTD</span>
+              <span class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+            </div>
+            <div class="kpi-value tabular">${fmtRp(kpi.mtd, true)}</div>
+            <div class="kpi-bottom">
+              <div class="kpi-deltas">
+                ${deltaHtml(kpi.mom, 'MoM')}
+                <span style="color:#D1D5DB">|</span>
+                ${deltaHtml(kpi.yoy, 'YoY')}
+              </div>
+              <button class="view-link" onclick="navigate('financing')">View Details ↗</button>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Estimated Payment</span>
+              <span class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            </div>
+            <div class="kpi-value tabular">${fmtRp(kpi.est, true)}</div>
+            <div class="kpi-bottom">
+              <div class="kpi-deltas">
+                ${deltaHtml(kpi.estVsPrev, 'vs Bln Lalu')}
+                <span class="delta-label">(${pctElapsed}% bulan)</span>
+              </div>
+              <span class="delta-label tabular">${kpi.estGapPrev !== null ? (kpi.estGapPrev >= 0 ? '+' : '') + fmtRp(kpi.estGapPrev, true) : 'N/A'}</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Transaction</span>
+              <span class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            </div>
+            <div class="kpi-value tabular">${fmtNum(kpi.tx)}</div>
+            <div class="kpi-bottom">
+              <div class="kpi-deltas">
+                ${deltaHtml(kpi.txMom, 'MoM')}
+                <span style="color:#D1D5DB">|</span>
+                ${deltaHtml(kpi.txYoy, 'YoY')}
+              </div>
+              <button class="view-link" onclick="navigate('channel')">View Details ↗</button>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Average Payment</span>
+              <span class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+            </div>
+            <div class="kpi-value tabular">${fmtRp(kpi.avg, true)}</div>
+            <div class="kpi-bottom">
+              <div class="kpi-deltas">${deltaHtml(kpi.avgMom, 'vs Bulan Lalu')}</div>
+              <span class="delta-label">per transaksi</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Best Performing Payment</span>
+              <span class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            </div>
+            <div class="kpi-value sm-text">${bestPay.name}</div>
+            <div class="kpi-bottom">
+              <div class="kpi-deltas"><strong class="tabular">${fmtRp(bestPay.mtd, true)}</strong> ${deltaHtml(bestPay.mom)}</div>
+              <button class="view-link" onclick="navigate('financing')">Detail ↗</button>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Top Payment Share</span>
+              <span class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></span>
+            </div>
+            <div class="kpi-value tabular">${bestPay.share.toFixed(1)}%</div>
+            <div class="kpi-bottom">
+              <div class="kpi-deltas">
+                <span class="delta-label">${bestPay.name}</span>
+                ${bestPay.shareDelta !== null ? `<span class="${bestPay.shareDelta >= 0 ? 'delta-up' : 'delta-down'}">${bestPay.shareDelta >= 0 ? '+' : ''}${bestPay.shareDelta.toFixed(1)}pp</span>` : ''}
+              </div>
+              <button class="view-link" onclick="navigate('financing')">Compare ↗</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 2: Monthly Payment Trend (8) + Payment Performance Overview (4) -->
+        <section class="grid-8-4">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Monthly Payment Overview</div>
+                <div class="card-subtitle">Klik batang bulan untuk berpindah periode · Perbandingan aktual ${state.year} vs ${state.year - 1}</div>
+              </div>
+              <div class="seg-group">
+                <button class="seg-btn ${state.trendMetric === 'payment' ? 'active' : ''}" onclick="setDashMetric('payment')">Monthly Payment</button>
+                <button class="seg-btn ${state.trendMetric === 'tx' ? 'active' : ''}" onclick="setDashMetric('tx')">Transaction</button>
+                <button class="seg-btn ${state.trendMetric === 'growth' ? 'active' : ''}" onclick="setDashMetric('growth')">MoM Growth</button>
+              </div>
+            </div>
+
+            <div class="chart-hero">
+              <div>
+                <div class="hero-num-row">
+                  <span class="hero-big tabular">${state.trendMetric === 'tx' ? fmtNum(kpi.tx) : fmtRp(kpi.mtd, true)}</span>
+                  ${limeBadgeHtml(state.trendMetric === 'tx' ? kpi.txMom : kpi.mom)}
+                </div>
+                <div class="legend-row">
+                  <span class="legend-item"><span class="dot" style="background:#E2833E"></span> Bulan Terpilih (${MONTHS_SHORT[state.month - 1]})</span>
+                  <span class="legend-item"><span class="dot" style="background:#D8DFDC"></span> Bulan Lain (${state.year})</span>
+                  ${state.trendMetric === 'payment' ? `<span class="legend-item"><span class="dot" style="background:#8B7EF8"></span> Tahun Lalu (${state.year - 1})</span>` : ''}
+                </div>
+              </div>
+              <div class="quick-chips">
+                <div class="quick-chip">
+                  <div class="quick-chip-icon" style="background:#EEFDF3;color:#15803D">${bestPay.name.slice(0,2)}</div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-muted)">${bestPay.name}</div>
+                    <div style="font-weight:700;font-size:13px" class="tabular">${fmtRp(bestPay.mtd, true)} (${bestPay.share.toFixed(0)}%)</div>
+                  </div>
+                </div>
+                ${secondPay ? `
+                <div class="quick-chip">
+                  <div class="quick-chip-icon" style="background:#F3F1FF;color:#5B4CE6">${secondPay.name.slice(0,2)}</div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-muted)">${secondPay.name}</div>
+                    <div style="font-weight:700;font-size:13px" class="tabular">${fmtRp(secondPay.mtd, true)} (${secondPay.share.toFixed(0)}%)</div>
+                  </div>
+                </div>` : ''}
+              </div>
+            </div>
+
+            ${renderMainTrendSVG(monthly, state.trendMetric, state.month)}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Payment Performance</div>
+                <div class="card-subtitle">Kontribusi, estimasi &amp; growth per payment</div>
+              </div>
+              <div class="seg-group">
+                <button class="seg-btn ${state.overviewMode === 'list' ? 'active' : ''}" onclick="setOverviewMode('list')">List</button>
+                <button class="seg-btn ${state.overviewMode === 'donut' ? 'active' : ''}" onclick="setOverviewMode('donut')">Donut</button>
+              </div>
+            </div>
+
+            ${state.overviewMode === 'donut' ? `
+              <div style="padding:12px 0">
+                ${renderDonutSVG(payBreak.items, 'Total MTD', fmtRp(kpi.mtd, true))}
+              </div>
+            ` : `
+              <div class="rank-list">
+                ${payBreak.items.map((p, idx) => `
+                  <div class="rank-item" onclick="navigate('financing')">
+                    <div class="rank-left">
+                      <div class="rank-badge" style="color:${PALETTE[idx % PALETTE.length]}">#${idx + 1}</div>
+                      <div style="min-width:0">
+                        <div class="rank-name">${p.name}</div>
+                        <div class="rank-sub tabular">Est: ${fmtRp(p.est, true)} · Share ${p.share.toFixed(1)}%</div>
+                      </div>
+                    </div>
+                    <div class="rank-right">
+                      <div class="rank-val tabular">${fmtRp(p.mtd, true)}</div>
+                      <div class="rank-meta">
+                        ${deltaHtml(p.mom, 'MoM')}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </section>
+
+        <!-- Row 3: Transaction Trend & Insights (4) + Southeast Sulawesi Map (8) -->
+        <section class="grid-4-8">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Transaction Trend &amp; Insights</div>
+                <div class="card-subtitle">1 Jan – ${kpi.maxD} ${MONTHS_SHORT[state.month - 1]} ${state.year}</div>
+              </div>
+            </div>
+            <div class="hero-num-row" style="margin-bottom:4px">
+              <span class="hero-big tabular">${fmtNum(kpi.tx)}</span>
+              ${limeBadgeHtml(kpi.txMom)}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">
+              Transaksi MTD · GAP MoM: <strong class="tabular">${kpi.gapMom !== null ? (kpi.gapMom >= 0 ? '+' : '') + fmtRp(kpi.gapMom, true) : 'N/A'}</strong>
+            </div>
+
+            ${renderPurpleAreaSVG(monthly, state.month)}
+
+            <div class="insight-grid">
+              <div class="insight-box">
+                <div class="insight-k">Highest Performing City</div>
+                <div class="insight-v">${topCity.name}</div>
+                <div class="insight-s tabular">${fmtRp(topCity.mtd, true)} (${topCity.share.toFixed(1)}%)</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Top Growth Payment</div>
+                <div class="insight-v">${highestGrowthPay ? highestGrowthPay.name : 'N/A'}</div>
+                <div class="insight-s">${highestGrowthPay ? deltaHtml(highestGrowthPay.mom, 'MoM') : 'N/A'}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Largest Decline</div>
+                <div class="insight-v">${biggestDeclinePay && biggestDeclinePay.mom < 0 ? biggestDeclinePay.name : 'Tidak Ada'}</div>
+                <div class="insight-s">${biggestDeclinePay && biggestDeclinePay.mom < 0 ? deltaHtml(biggestDeclinePay.mom, 'MoM') : '<span class="delta-up">Semua tumbuh</span>'}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Ringkasan Bulan Ini</div>
+                <div class="insight-v tabular">Est ${fmtRp(kpi.est, true)}</div>
+                <div class="insight-s">${kpi.mom !== null ? (kpi.mom >= 0 ? 'Tumbuh' : 'Turun') + ' ' + fmtPct(kpi.mom) + ' MoM' : 'Periode awal'}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Southeast Sulawesi Map Card (Reference "Sales by Countries" style) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Payment by City — Sulawesi Tenggara</div>
+                <div class="card-subtitle">Klik kota pada peta (Kendari, Kolaka, Buton) untuk detail performa</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <select class="select-pill" style="padding:6px 28px 6px 12px;font-size:12px" onchange="setMapFinancing(this.value)">
+                  <option value="ALL" ${state.mapFinancingFilter === 'ALL' ? 'selected' : ''}>All Payments</option>
+                  ${RAW_DATA.dims.payments.map(p => `<option value="${p}" ${state.mapFinancingFilter === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+                <button class="btn-pill" style="padding:6px 12px;font-size:12px" onclick="navigate('city')">Semua Kota ↗</button>
+              </div>
+            </div>
+
+            <div class="map-layout">
+              <div class="map-stats-col">
+                <div>
+                  <div class="map-stat-label">Top Performing City</div>
+                  <div class="map-stat-val tabular">${fmtRp(topCity.mtd, true)}</div>
+                  <div class="map-stat-sub">${topCity.name} (${topCity.share.toFixed(1)}%)</div>
+                </div>
+                <div>
+                  <div class="map-stat-label">MoM Growth (${selCityObj.name})</div>
+                  <div class="map-stat-val tabular" style="color:${selCityObj.mom === null ? '#6B7280' : selCityObj.mom >= 0 ? '#15803D' : '#DC2626'}">${fmtPct(selCityObj.mom)}</div>
+                  <div class="map-stat-sub">Est: ${fmtRp(selCityObj.est, true)}</div>
+                </div>
+                <div>
+                  <div class="map-stat-label">Periode Data</div>
+                  <div class="map-stat-val" style="font-size:18px">${MONTHS_ID[state.month - 1]} ${state.year}</div>
+                  <div class="map-stat-sub">${kpi.maxD} dari ${kpi.dim} hari</div>
+                </div>
+              </div>
+
+              <div class="map-stage">
+                ${renderSultraMapSVG(allCityBreak.items, selCityObj.name, 'selectDashCity')}
+              </div>
+            </div>
+
+            <!-- Selected City Interactive Detail Bar -->
+            <div class="city-detail-banner">
+              <div>
+                <div style="font-size:12px;color:var(--text-muted)">Detail Wilayah Terpilih</div>
+                <div style="font-weight:700;font-size:15px">${selCityObj.name} <span style="font-weight:500;font-size:12.5px;color:var(--text-muted)">· ${fmtNum(selCityObj.tx)} transaksi</span></div>
+              </div>
+              <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px">
+                <div><span style="color:var(--text-muted)">MTD:</span> <strong class="tabular">${fmtRp(selCityObj.mtd, true)}</strong></div>
+                <div><span style="color:var(--text-muted)">Estimate:</span> <strong class="tabular">${fmtRp(selCityObj.est, true)}</strong></div>
+                <div><span style="color:var(--text-muted)">Share:</span> <strong class="tabular">${selCityObj.share.toFixed(1)}%</strong></div>
+                <div><span style="color:var(--text-muted)">Top Payment:</span> <strong>${selCityPayBreak.items[0] ? selCityPayBreak.items[0].name : 'N/A'}</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    // --- PAGE 2: SUMMARY FINANCING (FINANCING-ONLY + INTERACTIVE SULTRA MAP) ---
+    function renderFinancing() {
+      const filterOpts = { onlyFinancing: true };
+      const brk = computeBreakdown('TYPE2', filterOpts);
+      const kpi = computeOverallKPIs(filterOpts);
+      const allKpi = computeOverallKPIs();
+      const finShareOfTotal = allKpi.mtd > 0 ? (kpi.mtd / allKpi.mtd) * 100 : 0;
+
+      if (brk.items.length === 0) {
+        return `<div class="card state-box"><div class="state-title">Data financing tidak tersedia pada ${MONTHS_ID[state.month - 1]} ${state.year}</div><p>Silakan pilih bulan atau tahun lain pada filter di atas.</p></div>`;
+      }
+
+      // Default trend selection: top 4 financing providers
+      const validNames = new Set(brk.items.map(i => i.name));
+      state.finTrendSelected = state.finTrendSelected.filter(n => validNames.has(n));
+      if (state.finTrendSelected.length === 0) {
+        state.finTrendSelected = brk.items.slice(0, 4).map(i => i.name);
+      }
+
+      // Reset map provider filter if no longer valid
+      if (state.finMapProvider !== 'ALL' && !validNames.has(state.finMapProvider)) {
+        state.finMapProvider = 'ALL';
+      }
+
+      // Geographic Financing Breakdown across Sulawesi Tenggara
+      const mapFilterOpts = {
+        onlyFinancing: true,
+        ...(state.finMapProvider !== 'ALL' ? { type2: state.finMapProvider } : {})
+      };
+      const finCityBrk = computeBreakdown('CITY', mapFilterOpts);
+      const topFinCity = finCityBrk.items[0] || { name: 'KENDARI', mtd: 0, est: 0, mom: null, yoy: null, share: 0, tx: 0 };
+      const selFinCity = finCityBrk.items.find(c => c.name === state.finSelectedCity) || topFinCity;
+      state.finSelectedCity = selFinCity.name;
+      const selCityFinProviders = computeBreakdown('TYPE2', { onlyFinancing: true, city: selFinCity.name });
+
+      // Insights
+      const topShare = brk.items[0];
+      const withMom = brk.items.filter(x => x.mom !== null && x.mtd > 0);
+      const bestGrowth = withMom.slice().sort((a, b) => b.mom - a.mom)[0];
+      const worstDecline = withMom.slice().sort((a, b) => a.mom - b.mom)[0];
+      const bestEst = brk.items.slice().sort((a, b) => b.est - a.est)[0];
+
+      // Filtered & sorted table rows
+      const q = state.finSearch.trim().toLowerCase();
+      let rows = brk.items.filter(i => !q || i.name.toLowerCase().includes(q));
+      rows.sort((a, b) => {
+        const av = a[state.finSortKey] ?? -1e18;
+        const bv = b[state.finSortKey] ?? -1e18;
+        if (typeof av === 'string') return state.finSortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        return state.finSortDir === 'asc' ? av - bv : bv - av;
+      });
+
+      // Multi-line trend data
+      const trendSeries = state.finTrendSelected.map(name => ({
+        name,
+        points: computeMonthlySeries(state.year, { onlyFinancing: true, type2: name })
+      }));
+
+      const maxItemMtd = Math.max(1, ...brk.items.map(i => i.mtd));
+
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge badge-purple" style="padding:5px 12px;font-size:12.5px">Khusus Financing (${brk.items.length} Partner Aktif)</span>
+            <span style="font-size:12.5px;color:var(--text-muted)">Kontribusi terhadap total payment Sultra: <strong class="tabular" style="color:var(--text-primary)">${finShareOfTotal.toFixed(1)}%</strong></span>
+          </div>
+          <span style="font-size:12.5px;color:var(--text-muted)">${MONTHS_ID[state.month - 1]} ${state.year} · ${fmtNum(kpi.tx)} transaksi financing</span>
+        </div>
+
+        <!-- 4 Financing KPI Cards -->
+        <section class="kpi-grid-4">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Financing MTD</span></div>
+            <div class="kpi-value tabular">${fmtRp(kpi.mtd, true)}</div>
+            <div class="kpi-bottom"><div class="kpi-deltas">${deltaHtml(kpi.mom, 'MoM')} · ${deltaHtml(kpi.yoy, 'YoY')}</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Estimated Financing</span></div>
+            <div class="kpi-value tabular">${fmtRp(kpi.est, true)}</div>
+            <div class="kpi-bottom"><div class="kpi-deltas">${deltaHtml(kpi.estVsPrev, 'vs Bln Lalu')}</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Financing Terbesar</span></div>
+            <div class="kpi-value sm-text">${topShare.name}</div>
+            <div class="kpi-bottom"><div class="kpi-deltas"><strong class="tabular">${topShare.share.toFixed(1)}%</strong> (${fmtRp(topShare.mtd, true)})</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Pertumbuhan Tertinggi</span></div>
+            <div class="kpi-value sm-text">${bestGrowth ? bestGrowth.name : 'N/A'}</div>
+            <div class="kpi-bottom"><div class="kpi-deltas">${bestGrowth ? deltaHtml(bestGrowth.mom, 'MoM') : 'N/A'}</div></div>
+          </div>
+        </section>
+
+        <!-- Interactive Sulawesi Tenggara Map — Financing Performance by City -->
+        <section class="grid-8-4">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Financing Map — Sulawesi Tenggara</div>
+                <div class="card-subtitle">Klik kota (Kendari, Kolaka, Buton) atau filter partner financing untuk melihat sebaran performa</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <select class="select-pill" style="padding:6px 28px 6px 12px;font-size:12px" onchange="state.finMapProvider=this.value;render()">
+                  <option value="ALL" ${state.finMapProvider === 'ALL' ? 'selected' : ''}>Semua Financing</option>
+                  ${brk.items.map(it => `<option value="${it.name}" ${state.finMapProvider === it.name ? 'selected' : ''}>${it.name}</option>`).join('')}
+                </select>
+                <div class="seg-group">
+                  ${['KENDARI','KOLAKA','BUTON'].map(c => `
+                    <button class="seg-btn ${selFinCity.name === c ? 'active' : ''}" onclick="selectFinCity('${c}')">${c}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="map-layout">
+              <div class="map-stats-col">
+                <div>
+                  <div class="map-stat-label">Top Financing City</div>
+                  <div class="map-stat-val tabular">${fmtRp(topFinCity.mtd, true)}</div>
+                  <div class="map-stat-sub">${topFinCity.name} (${topFinCity.share.toFixed(1)}%)</div>
+                </div>
+                <div>
+                  <div class="map-stat-label">MoM (${selFinCity.name})</div>
+                  <div class="map-stat-val tabular" style="color:${selFinCity.mom === null ? '#6B7280' : selFinCity.mom >= 0 ? '#15803D' : '#DC2626'}">${fmtPct(selFinCity.mom)}</div>
+                  <div class="map-stat-sub">Est: ${fmtRp(selFinCity.est, true)}</div>
+                </div>
+                <div>
+                  <div class="map-stat-label">Filter Peta</div>
+                  <div class="map-stat-val" style="font-size:16px">${state.finMapProvider === 'ALL' ? 'Semua Financing' : state.finMapProvider}</div>
+                  <div class="map-stat-sub">${fmtNum(selFinCity.tx)} tx di ${selFinCity.name}</div>
+                </div>
+              </div>
+
+              <div class="map-stage">
+                ${renderSultraMapSVG(finCityBrk.items, selFinCity.name, 'selectFinCity')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected City Financing Breakdown Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Financing di ${selFinCity.name}</div>
+                <div class="card-subtitle">${MONTHS_ID[state.month - 1]} ${state.year} · ${fmtNum(selFinCity.tx)} transaksi</div>
+              </div>
+              ${limeBadgeHtml(selFinCity.mom)}
+            </div>
+
+            <div class="insight-grid" style="margin-top:0;margin-bottom:14px">
+              <div class="insight-box">
+                <div class="insight-k">Financing MTD</div>
+                <div class="insight-v tabular">${fmtRp(selFinCity.mtd, true)}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Estimate</div>
+                <div class="insight-v tabular">${fmtRp(selFinCity.est, true)}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">GAP MoM</div>
+                <div class="insight-v tabular" style="color:${selFinCity.gapMom >= 0 ? '#15803D' : '#DC2626'}">${selFinCity.gapMom !== null ? (selFinCity.gapMom >= 0 ? '+' : '') + fmtRp(selFinCity.gapMom, true) : 'N/A'}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Share Wilayah</div>
+                <div class="insight-v tabular">${selFinCity.share.toFixed(1)}%</div>
+              </div>
+            </div>
+
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;color:var(--text-secondary)">Top Partner Financing (${selFinCity.name})</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${selCityFinProviders.items.slice(0, 6).map((p, idx) => `
+                <div style="cursor:pointer" onclick="state.finMapProvider='${p.name.replace(/'/g, "\'")}';render()">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+                    <span style="font-weight:600">${p.name}</span>
+                    <span class="tabular">${fmtRp(p.mtd, true)} (${p.share.toFixed(1)}%)</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${p.share}%;background:${PALETTE[idx % PALETTE.length]}"></div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Financing Comparison Table -->
+        <section class="card" style="margin-bottom:18px">
+          <div class="table-toolbar">
+            <div>
+              <div class="card-title">Financing Partner Comparison Table</div>
+              <div class="card-subtitle">Khusus kategori Financing (Home Credit, Kredivo, Indodana, Akulaku, Kredit Plus, dll.) · Klik baris untuk filter peta</div>
+            </div>
+            <input class="search-input" type="text" placeholder="Cari financing partner..." value="${state.finSearch}" oninput="state.finSearch=this.value;render()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="sortTable('fin','name')">Financing Partner</th>
+                  <th class="num" onclick="sortTable('fin','mtd')">MTD</th>
+                  <th class="num" onclick="sortTable('fin','est')">Estimate</th>
+                  <th class="num" onclick="sortTable('fin','mom')">MoM</th>
+                  <th class="num" onclick="sortTable('fin','yoy')">YoY</th>
+                  <th class="num" onclick="sortTable('fin','gapMom')">GAP MoM</th>
+                  <th class="num" onclick="sortTable('fin','gapYoy')">GAP YoY</th>
+                  <th class="num" onclick="sortTable('fin','share')">Share</th>
+                  <th class="num" onclick="sortTable('fin','tx')">Total Tx</th>
+                  <th class="num" onclick="sortTable('fin','avgTx')">Avg Tx</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr class="${state.finMapProvider === r.name ? 'selected-row' : ''}" style="cursor:pointer" onclick="state.finMapProvider=(state.finMapProvider==='${r.name.replace(/'/g, "\'")}'?'ALL':'${r.name.replace(/'/g, "\'")}');render()">
+                    <td><strong>${r.name}</strong></td>
+                    <td class="num tabular"><strong>${fmtRp(r.mtd)}</strong></td>
+                    <td class="num tabular">${fmtRp(r.est)}</td>
+                    <td class="num tabular">${badgeHtml(r.mom)}</td>
+                    <td class="num tabular">${badgeHtml(r.yoy)}</td>
+                    <td class="num tabular" style="color:${r.gapMom === null ? '#6B7280' : r.gapMom >= 0 ? '#15803D' : '#DC2626'}">${r.gapMom !== null ? (r.gapMom >= 0 ? '+' : '') + fmtRp(r.gapMom, true) : 'N/A'}</td>
+                    <td class="num tabular" style="color:${r.gapYoy === null ? '#6B7280' : r.gapYoy >= 0 ? '#15803D' : '#DC2626'}">${r.gapYoy !== null ? (r.gapYoy >= 0 ? '+' : '') + fmtRp(r.gapYoy, true) : 'N/A'}</td>
+                    <td class="num tabular"><strong>${r.share.toFixed(1)}%</strong></td>
+                    <td class="num tabular">${fmtNum(r.tx)}</td>
+                    <td class="num tabular">${fmtRp(r.avgTx, true)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Trend & Contribution -->
+        <section class="grid-8-4">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Financing Monthly Trend (${state.year})</div>
+                <div class="card-subtitle">Pilih satu atau beberapa partner financing untuk dibandingkan (Jan–Des)</div>
+              </div>
+            </div>
+            <div class="chip-row">
+              ${brk.items.slice(0, 10).map((it, idx) => {
+                const active = state.finTrendSelected.includes(it.name);
+                return `<button class="filter-chip ${active ? 'active' : ''}" onclick="toggleFinTrend('${it.name.replace(/'/g, "\'")}')">
+                  <span class="dot" style="background:${PALETTE[idx % PALETTE.length]}"></span>${it.name}
+                </button>`;
+              }).join('')}
+            </div>
+            ${renderMultiLineSVG(trendSeries, state.month)}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Financing Contribution</div>
+                <div class="card-subtitle">Donut chart &amp; ranking partner financing</div>
+              </div>
+            </div>
+            ${renderDonutSVG(brk.items, 'Financing', fmtRp(kpi.mtd, true))}
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+              ${brk.items.slice(0, 5).map((it, idx) => `
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+                    <span style="font-weight:600">${idx + 1}. ${it.name}</span>
+                    <span class="tabular">${fmtRp(it.mtd, true)} (${it.share.toFixed(1)}%)</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${(it.mtd / maxItemMtd) * 100}%;background:${PALETTE[idx % PALETTE.length]}"></div></div>
+                </div>
+              `).join('')}
+            </div>
+            ${worstDecline && worstDecline.mom < 0 ? `
+              <div class="insight-box" style="margin-top:14px">
+                <div class="insight-k">Perhatian — Penurunan Terbesar (MoM)</div>
+                <div class="insight-v">${worstDecline.name} · ${deltaHtml(worstDecline.mom)}</div>
+                <div class="insight-s tabular">GAP MoM: ${fmtRp(worstDecline.gapMom, true)}</div>
+              </div>` : ''}
+          </div>
+        </section>`;
+    }
+
+    // --- PAGE 3: CITY ---
+    function renderCity() {
+      const kpi = computeOverallKPIs();
+      const cityBrk = computeBreakdown('CITY');
+      if (cityBrk.items.length === 0) {
+        return `<div class="card state-box"><div class="state-title">Data kota tidak tersedia pada periode ini</div></div>`;
+      }
+
+      const bestCity = cityBrk.items[0];
+      const avgPerCity = kpi.mtd / cityBrk.items.length;
+      const selCity = cityBrk.items.find(c => c.name === state.selectedCity) || bestCity;
+      const selCityPay = computeBreakdown('PAYMENT', { city: selCity.name });
+      const selCityCh = computeBreakdown('CHANNEL', { city: selCity.name });
+
+      // City monthly trend
+      const trendCities = state.cityTrendFilter === 'ALL' ? cityBrk.items.map(c => c.name) : [state.cityTrendFilter];
+      const cityTrendSeries = trendCities.map(cn => ({
+        name: cn,
+        points: computeMonthlySeries(state.year, { city: cn })
+      }));
+
+      // City table sorting
+      const q = state.citySearch.trim().toLowerCase();
+      let rows = cityBrk.items.filter(c => !q || c.name.toLowerCase().includes(q));
+      rows.sort((a, b) => {
+        const av = a[state.citySortKey] ?? -1e18;
+        const bv = b[state.citySortKey] ?? -1e18;
+        if (typeof av === 'string') return state.citySortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        return state.citySortDir === 'asc' ? av - bv : bv - av;
+      });
+
+      // Ranking metric
+      const rankedCities = cityBrk.items.slice().sort((a, b) => (b[state.cityRankMetric] ?? -1e18) - (a[state.cityRankMetric] ?? -1e18));
+
+      return `
+        <section class="kpi-grid-5">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Payment MTD</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(kpi.mtd, true)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.mom, 'MoM')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Estimated Payment</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(kpi.est, true)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.estVsPrev, 'vs Bln Lalu')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Transaction</span></div>
+            <div class="kpi-value sm-text tabular">${fmtNum(kpi.tx)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.txMom, 'MoM')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Best Performing City</span></div>
+            <div class="kpi-value sm-text">${bestCity.name}</div>
+            <div class="kpi-bottom"><strong class="tabular">${bestCity.share.toFixed(1)}%</strong>&nbsp;share</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Avg Payment / City</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(avgPerCity, true)}</div>
+            <div class="kpi-bottom"><span class="delta-label">${cityBrk.items.length} wilayah aktif</span></div>
+          </div>
+        </section>
+
+        <!-- Geographic Performance Deep-Dive -->
+        <section class="grid-8-4">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Geographic Performance — Sulawesi Tenggara</div>
+                <div class="card-subtitle">Klik Kendari, Kolaka, atau Buton untuk menganalisis kontribusi &amp; financing breakdown</div>
+              </div>
+              <div class="seg-group">
+                ${['KENDARI','KOLAKA','BUTON'].map(c => `
+                  <button class="seg-btn ${selCity.name === c ? 'active' : ''}" onclick="selectDashCity('${c}')">${c}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="map-stage">
+              ${renderSultraMapSVG(cityBrk.items, selCity.name, 'selectDashCity')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Detail Kota: ${selCity.name}</div>
+                <div class="card-subtitle">${MONTHS_ID[state.month - 1]} ${state.year} · ${fmtNum(selCity.tx)} transaksi</div>
+              </div>
+              ${limeBadgeHtml(selCity.mom)}
+            </div>
+            <div class="insight-grid" style="margin-top:0;margin-bottom:14px">
+              <div class="insight-box">
+                <div class="insight-k">Total MTD</div>
+                <div class="insight-v tabular">${fmtRp(selCity.mtd, true)}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Estimate</div>
+                <div class="insight-v tabular">${fmtRp(selCity.est, true)}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">GAP MoM</div>
+                <div class="insight-v tabular" style="color:${selCity.gapMom >= 0 ? '#15803D' : '#DC2626'}">${selCity.gapMom !== null ? (selCity.gapMom >= 0 ? '+' : '') + fmtRp(selCity.gapMom, true) : 'N/A'}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">GAP YoY</div>
+                <div class="insight-v tabular" style="color:${selCity.gapYoy >= 0 ? '#15803D' : '#DC2626'}">${selCity.gapYoy !== null ? (selCity.gapYoy >= 0 ? '+' : '') + fmtRp(selCity.gapYoy, true) : 'N/A'}</div>
+              </div>
+            </div>
+
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;color:var(--text-secondary)">Financing / Payment Breakdown (${selCity.name})</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+              ${selCityPay.items.slice(0, 5).map((p, idx) => `
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+                    <span style="font-weight:600">${p.name}</span>
+                    <span class="tabular">${fmtRp(p.mtd, true)} (${p.share.toFixed(1)}%)</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${p.share}%;background:${PALETTE[idx % PALETTE.length]}"></div></div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="font-size:12px;color:var(--text-muted)">
+              Top Channel di ${selCity.name}: <strong style="color:var(--text-primary)">${selCityCh.items[0] ? `${selCityCh.items[0].name} (${selCityCh.items[0].share.toFixed(1)}%)` : 'N/A'}</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- City Performance Table -->
+        <section class="card" style="margin-bottom:18px">
+          <div class="table-toolbar">
+            <div>
+              <div class="card-title">City Performance Table</div>
+              <div class="card-subtitle">Klik baris kota untuk melihat detail di peta</div>
+            </div>
+            <input class="search-input" type="text" placeholder="Cari kota..." value="${state.citySearch}" oninput="state.citySearch=this.value;render()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="sortTable('city','name')">City</th>
+                  <th class="num" onclick="sortTable('city','mtd')">MTD</th>
+                  <th class="num" onclick="sortTable('city','est')">Estimate</th>
+                  <th class="num" onclick="sortTable('city','mom')">MoM</th>
+                  <th class="num" onclick="sortTable('city','yoy')">YoY</th>
+                  <th class="num" onclick="sortTable('city','gapMom')">GAP MoM</th>
+                  <th class="num" onclick="sortTable('city','gapYoy')">GAP YoY</th>
+                  <th class="num" onclick="sortTable('city','share')">Share</th>
+                  <th class="num" onclick="sortTable('city','tx')">Total Tx</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr class="${r.name === selCity.name ? 'selected-row' : ''}" style="cursor:pointer" onclick="selectDashCity('${r.name}')">
+                    <td><strong>${r.name}</strong></td>
+                    <td class="num tabular"><strong>${fmtRp(r.mtd)}</strong></td>
+                    <td class="num tabular">${fmtRp(r.est)}</td>
+                    <td class="num tabular">${badgeHtml(r.mom)}</td>
+                    <td class="num tabular">${badgeHtml(r.yoy)}</td>
+                    <td class="num tabular" style="color:${r.gapMom >= 0 ? '#15803D' : '#DC2626'}">${r.gapMom !== null ? (r.gapMom >= 0 ? '+' : '') + fmtRp(r.gapMom, true) : 'N/A'}</td>
+                    <td class="num tabular" style="color:${r.gapYoy >= 0 ? '#15803D' : '#DC2626'}">${r.gapYoy !== null ? (r.gapYoy >= 0 ? '+' : '') + fmtRp(r.gapYoy, true) : 'N/A'}</td>
+                    <td class="num tabular"><strong>${r.share.toFixed(1)}%</strong></td>
+                    <td class="num tabular">${fmtNum(r.tx)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- City Monthly Trend + City Ranking -->
+        <section class="grid-8-4">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">City Monthly Trend (${state.year})</div>
+                <div class="card-subtitle">Perbandingan performa bulanan antar kota</div>
+              </div>
+              <select class="select-pill" style="padding:6px 28px 6px 12px;font-size:12px" onchange="state.cityTrendFilter=this.value;render()">
+                <option value="ALL" ${state.cityTrendFilter === 'ALL' ? 'selected' : ''}>Semua Kota</option>
+                ${cityBrk.items.map(c => `<option value="${c.name}" ${state.cityTrendFilter === c.name ? 'selected' : ''}>${c.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="legend-row" style="margin-bottom:10px">
+              ${cityTrendSeries.map((s, idx) => `<span class="legend-item"><span class="dot" style="background:${PALETTE[idx % PALETTE.length]}"></span> ${s.name}</span>`).join('')}
+            </div>
+            ${renderMultiLineSVG(cityTrendSeries, state.month)}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">City Ranking</div>
+                <div class="card-subtitle">Urutan performa wilayah Sultra</div>
+              </div>
+            </div>
+            <div class="seg-group" style="margin-bottom:14px">
+              <button class="seg-btn ${state.cityRankMetric === 'mtd' ? 'active' : ''}" onclick="state.cityRankMetric='mtd';render()">Total</button>
+              <button class="seg-btn ${state.cityRankMetric === 'mom' ? 'active' : ''}" onclick="state.cityRankMetric='mom';render()">MoM</button>
+              <button class="seg-btn ${state.cityRankMetric === 'yoy' ? 'active' : ''}" onclick="state.cityRankMetric='yoy';render()">YoY</button>
+              <button class="seg-btn ${state.cityRankMetric === 'share' ? 'active' : ''}" onclick="state.cityRankMetric='share';render()">Share</button>
+            </div>
+            <div class="rank-list">
+              ${rankedCities.map((c, i) => `
+                <div class="rank-item" onclick="selectDashCity('${c.name}')">
+                  <div class="rank-left">
+                    <div class="rank-badge">#${i + 1}</div>
+                    <div>
+                      <div class="rank-name">${c.name}</div>
+                      <div class="rank-sub tabular">${fmtNum(c.tx)} tx · Share ${c.share.toFixed(1)}%</div>
+                    </div>
+                  </div>
+                  <div class="rank-right">
+                    <div class="rank-val tabular">${state.cityRankMetric === 'mtd' ? fmtRp(c.mtd, true) : state.cityRankMetric === 'share' ? c.share.toFixed(1) + '%' : fmtPct(c[state.cityRankMetric])}</div>
+                    <div class="rank-meta">${deltaHtml(c.mom, 'MoM')}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>`;
+    }
+
+    // --- PAGE 4: CHANNEL ---
+    function renderChannel() {
+      const kpi = computeOverallKPIs();
+      const chBrk = computeBreakdown('CHANNEL');
+      if (chBrk.items.length === 0) {
+        return `<div class="card state-box"><div class="state-title">Data channel tidak tersedia pada periode ini</div></div>`;
+      }
+
+      const validNames = new Set(chBrk.items.map(c => c.name));
+      state.chTrendSelected = state.chTrendSelected.filter(n => validNames.has(n));
+      if (state.chTrendSelected.length === 0) {
+        state.chTrendSelected = chBrk.items.slice(0, 3).map(c => c.name);
+      }
+
+      const topCh = chBrk.items[0];
+      const withMom = chBrk.items.filter(c => c.mom !== null && c.mtd > 0);
+      const bestGrowthCh = withMom.slice().sort((a, b) => b.mom - a.mom)[0];
+      const worstCh = withMom.slice().sort((a, b) => a.mom - b.mom)[0];
+      const biggestShareShift = chBrk.items.filter(c => c.shareDelta !== null).sort((a, b) => Math.abs(b.shareDelta) - Math.abs(a.shareDelta))[0];
+
+      const q = state.chSearch.trim().toLowerCase();
+      let rows = chBrk.items.filter(c => !q || c.name.toLowerCase().includes(q));
+      rows.sort((a, b) => {
+        const av = a[state.chSortKey] ?? -1e18;
+        const bv = b[state.chSortKey] ?? -1e18;
+        if (typeof av === 'string') return state.chSortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        return state.chSortDir === 'asc' ? av - bv : bv - av;
+      });
+
+      const chTrendSeries = state.chTrendSelected.map(name => ({
+        name,
+        points: computeMonthlySeries(state.year, { channel: name })
+      }));
+
+      const maxChMtd = Math.max(1, ...chBrk.items.map(c => c.mtd));
+
+      return `
+        <section class="kpi-grid-5">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Payment MTD</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(kpi.mtd, true)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.mom, 'MoM')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Estimated Payment</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(kpi.est, true)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.estVsPrev, 'vs Bln Lalu')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Transaction</span></div>
+            <div class="kpi-value sm-text tabular">${fmtNum(kpi.tx)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.txMom, 'MoM')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Kontribusi Terbesar</span></div>
+            <div class="kpi-value sm-text">${topCh.name}</div>
+            <div class="kpi-bottom"><strong class="tabular">${topCh.share.toFixed(1)}%</strong>&nbsp;(${fmtRp(topCh.mtd, true)})</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Pertumbuhan Tertinggi</span></div>
+            <div class="kpi-value sm-text">${bestGrowthCh ? bestGrowthCh.name : 'N/A'}</div>
+            <div class="kpi-bottom">${bestGrowthCh ? deltaHtml(bestGrowthCh.mom, 'MoM') : 'N/A'}</div>
+          </div>
+        </section>
+
+        <!-- Channel Comparison Visuals -->
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Channel Comparison — Bar Breakdown</div>
+                <div class="card-subtitle">Perbandingan MTD vs Estimate per retail channel</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:6px">
+              ${chBrk.items.map((c, idx) => `
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:5px">
+                    <div><strong>${c.name}</strong> <span style="color:var(--text-muted);font-size:12px">· ${fmtNum(c.tx)} tx</span></div>
+                    <div class="tabular"><strong>${fmtRp(c.mtd, true)}</strong> <span style="color:var(--text-muted);font-size:12px">(${c.share.toFixed(1)}%)</span></div>
+                  </div>
+                  <div class="bar-track" style="height:10px">
+                    <div class="bar-fill" style="width:${(c.mtd / maxChMtd) * 100}%;background:${PALETTE[idx % PALETTE.length]}"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Channel Share &amp; Automated Insights</div>
+                <div class="card-subtitle">Kontribusi &amp; pergeseran share antar periode</div>
+              </div>
+            </div>
+            ${renderDonutSVG(chBrk.items, 'Channels', fmtRp(kpi.mtd, true))}
+            <div class="insight-grid">
+              <div class="insight-box">
+                <div class="insight-k">Nominal Tertinggi</div>
+                <div class="insight-v">${topCh.name}</div>
+                <div class="insight-s tabular">${fmtRp(topCh.mtd, true)}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Penurunan Terbesar</div>
+                <div class="insight-v">${worstCh && worstCh.mom < 0 ? worstCh.name : 'Tidak Ada'}</div>
+                <div class="insight-s">${worstCh && worstCh.mom < 0 ? deltaHtml(worstCh.mom, 'MoM') : '<span class="delta-up">Semua positif</span>'}</div>
+              </div>
+              <div class="insight-box" style="grid-column:1 / -1">
+                <div class="insight-k">Perubahan Kontribusi Terbesar (vs Bulan Lalu)</div>
+                <div class="insight-v">${biggestShareShift ? `${biggestShareShift.name}: ${biggestShareShift.shareDelta >= 0 ? '+' : ''}${biggestShareShift.shareDelta.toFixed(1)}pp` : 'N/A'}</div>
+                <div class="insight-s">${biggestShareShift ? `Dari ${biggestShareShift.prevShare.toFixed(1)}% menjadi ${biggestShareShift.share.toFixed(1)}%` : ''}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Channel Table -->
+        <section class="card" style="margin-bottom:18px">
+          <div class="table-toolbar">
+            <div>
+              <div class="card-title">Channel Performance Table</div>
+              <div class="card-subtitle">Klik kolom untuk mengurutkan</div>
+            </div>
+            <input class="search-input" type="text" placeholder="Cari channel..." value="${state.chSearch}" oninput="state.chSearch=this.value;render()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="sortTable('ch','name')">Channel</th>
+                  <th class="num" onclick="sortTable('ch','mtd')">Payment MTD</th>
+                  <th class="num" onclick="sortTable('ch','est')">Estimate</th>
+                  <th class="num" onclick="sortTable('ch','mom')">MoM</th>
+                  <th class="num" onclick="sortTable('ch','yoy')">YoY</th>
+                  <th class="num" onclick="sortTable('ch','gapMom')">GAP MoM</th>
+                  <th class="num" onclick="sortTable('ch','gapYoy')">GAP YoY</th>
+                  <th class="num" onclick="sortTable('ch','share')">Share</th>
+                  <th class="num" onclick="sortTable('ch','tx')">Total Tx</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td><strong>${r.name}</strong></td>
+                    <td class="num tabular"><strong>${fmtRp(r.mtd)}</strong></td>
+                    <td class="num tabular">${fmtRp(r.est)}</td>
+                    <td class="num tabular">${badgeHtml(r.mom)}</td>
+                    <td class="num tabular">${badgeHtml(r.yoy)}</td>
+                    <td class="num tabular" style="color:${r.gapMom >= 0 ? '#15803D' : '#DC2626'}">${r.gapMom !== null ? (r.gapMom >= 0 ? '+' : '') + fmtRp(r.gapMom, true) : 'N/A'}</td>
+                    <td class="num tabular" style="color:${r.gapYoy >= 0 ? '#15803D' : '#DC2626'}">${r.gapYoy !== null ? (r.gapYoy >= 0 ? '+' : '') + fmtRp(r.gapYoy, true) : 'N/A'}</td>
+                    <td class="num tabular"><strong>${r.share.toFixed(1)}%</strong></td>
+                    <td class="num tabular">${fmtNum(r.tx)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Channel Monthly Trend -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Channel Monthly Trend (${state.year})</div>
+              <div class="card-subtitle">Pilih satu atau beberapa channel untuk dibandingkan dari Januari sampai Desember</div>
+            </div>
+          </div>
+          <div class="chip-row">
+            ${chBrk.items.map((c, idx) => {
+              const active = state.chTrendSelected.includes(c.name);
+              return `<button class="filter-chip ${active ? 'active' : ''}" onclick="toggleChTrend('${c.name.replace(/'/g, "\\'")}')">
+                <span class="dot" style="background:${PALETTE[idx % PALETTE.length]}"></span>${c.name}
+              </button>`;
+            }).join('')}
+          </div>
+          ${renderMultiLineSVG(chTrendSeries, state.month)}
+        </section>`;
+    }
+
+
+    // --- PAGE 5: BY STORE ---
+    function renderStore() {
+      const filterOpts = {
+        city: state.storeCityFilter,
+        channel: state.storeChannelFilter,
+        payment: state.storePaymentFilter
+      };
+      const kpi = computeOverallKPIs(filterOpts);
+      const storeBrk = computeBreakdown('STORE', filterOpts);
+
+      const filterBarHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <select class="select-pill" style="padding:7px 30px 7px 13px;font-size:12.5px" onchange="state.storeCityFilter=this.value;state.storeTrendSelected=[];render()">
+              <option value="ALL" ${state.storeCityFilter === 'ALL' ? 'selected' : ''}>Semua Kota</option>
+              ${RAW_DATA.dims.cities.map(c => `<option value="${c}" ${state.storeCityFilter === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+            <select class="select-pill" style="padding:7px 30px 7px 13px;font-size:12.5px" onchange="state.storeChannelFilter=this.value;state.storeTrendSelected=[];render()">
+              <option value="ALL" ${state.storeChannelFilter === 'ALL' ? 'selected' : ''}>Semua Channel</option>
+              ${RAW_DATA.dims.channels.map(ch => `<option value="${ch}" ${state.storeChannelFilter === ch ? 'selected' : ''}>${ch}</option>`).join('')}
+            </select>
+            <select class="select-pill" style="padding:7px 30px 7px 13px;font-size:12.5px" onchange="state.storePaymentFilter=this.value;render()">
+              <option value="ALL" ${state.storePaymentFilter === 'ALL' ? 'selected' : ''}>Semua Payment</option>
+              ${RAW_DATA.dims.payments.map(p => `<option value="${p}" ${state.storePaymentFilter === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+            ${(state.storeCityFilter !== 'ALL' || state.storeChannelFilter !== 'ALL' || state.storePaymentFilter !== 'ALL')
+              ? `<button class="btn-pill" style="padding:6px 12px;font-size:12px" onclick="resetStoreFilters()">Reset Filter</button>` : ''}
+          </div>
+          <span style="font-size:12.5px;color:var(--text-muted)">Menampilkan <strong>${storeBrk.items.length}</strong> store aktif</span>
+        </div>`;
+
+      if (storeBrk.items.length === 0) {
+        return filterBarHtml + `<div class="card state-box"><div class="state-title">Tidak ada data store pada filter yang dipilih</div><p>Coba ubah filter Kota, Channel, Payment, atau periode bulan/tahun.</p></div>`;
+      }
+
+      const activeStores = storeBrk.items.filter(s => s.mtd > 0);
+      const bestStore = storeBrk.items[0];
+      const avgPerStore = activeStores.length > 0 ? kpi.mtd / activeStores.length : 0;
+
+      const selStore = storeBrk.items.find(s => s.name === state.selectedStore) || bestStore;
+      state.selectedStore = selStore.name;
+      const selStorePay = computeBreakdown('PAYMENT', { store: selStore.name });
+
+      const validNames = new Set(storeBrk.items.map(s => s.name));
+      state.storeTrendSelected = state.storeTrendSelected.filter(n => validNames.has(n));
+      if (state.storeTrendSelected.length === 0) {
+        state.storeTrendSelected = storeBrk.items.slice(0, 3).map(s => s.name);
+      }
+
+      const storeTrendSeries = state.storeTrendSelected.map(name => ({
+        name: (RAW_DATA.dims.storeMeta && RAW_DATA.dims.storeMeta[name] ? RAW_DATA.dims.storeMeta[name].code + ' · ' : '') + name,
+        points: computeMonthlySeries(state.year, { store: name, payment: state.storePaymentFilter })
+      }));
+
+      const withMom = storeBrk.items.filter(s => s.mom !== null && s.mtd > 0);
+      const topGrowthStore = withMom.slice().sort((a, b) => b.mom - a.mom)[0];
+      const worstStore = withMom.slice().sort((a, b) => a.mom - b.mom)[0];
+
+      const q = state.storeSearch.trim().toLowerCase();
+      let rows = storeBrk.items.filter(s =>
+        !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.city.toLowerCase().includes(q) || s.channel.toLowerCase().includes(q)
+      );
+      rows.sort((a, b) => {
+        const av = a[state.storeSortKey] ?? -1e18;
+        const bv = b[state.storeSortKey] ?? -1e18;
+        if (typeof av === 'string') return state.storeSortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        return state.storeSortDir === 'asc' ? av - bv : bv - av;
+      });
+
+      const maxStoreMtd = Math.max(1, ...storeBrk.items.map(s => s.mtd));
+
+      return `
+        ${filterBarHtml}
+
+        <!-- 5 Store KPI Cards -->
+        <section class="kpi-grid-5">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total Payment MTD</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(kpi.mtd, true)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.mom, 'MoM')} · ${deltaHtml(kpi.yoy, 'YoY')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Estimated Payment</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(kpi.est, true)}</div>
+            <div class="kpi-bottom">${deltaHtml(kpi.estVsPrev, 'vs Bln Lalu')}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Active Stores</span></div>
+            <div class="kpi-value sm-text tabular">${activeStores.length} Store</div>
+            <div class="kpi-bottom"><span class="delta-label tabular">${fmtNum(kpi.tx)} total transaksi</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Best Performing Store</span></div>
+            <div class="kpi-value sm-text" style="font-size:15px;line-height:1.25">${bestStore.name}</div>
+            <div class="kpi-bottom"><strong class="tabular">${fmtRp(bestStore.mtd, true)}</strong> <span class="delta-label">(${bestStore.share.toFixed(1)}%)</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Avg Payment / Store</span></div>
+            <div class="kpi-value sm-text tabular">${fmtRp(avgPerStore, true)}</div>
+            <div class="kpi-bottom"><span class="delta-label">rata-rata per toko</span></div>
+          </div>
+        </section>
+
+        <!-- Store Performance Table -->
+        <section class="card" style="margin-bottom:18px">
+          <div class="table-toolbar">
+            <div>
+              <div class="card-title">Store Performance Table</div>
+              <div class="card-subtitle">Klik baris store untuk melihat rincian payment breakdown di bawah · Klik header untuk mengurutkan</div>
+            </div>
+            <input class="search-input" type="text" placeholder="Cari kode, nama store, kota..." value="${state.storeSearch}" oninput="state.storeSearch=this.value;render()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="sortTable('store','code')">Site</th>
+                  <th onclick="sortTable('store','name')">Store Name</th>
+                  <th onclick="sortTable('store','city')">City</th>
+                  <th onclick="sortTable('store','channel')">Channel</th>
+                  <th class="num" onclick="sortTable('store','mtd')">MTD</th>
+                  <th class="num" onclick="sortTable('store','est')">Estimate</th>
+                  <th class="num" onclick="sortTable('store','mom')">MoM</th>
+                  <th class="num" onclick="sortTable('store','yoy')">YoY</th>
+                  <th class="num" onclick="sortTable('store','gapMom')">GAP MoM</th>
+                  <th class="num" onclick="sortTable('store','share')">Share</th>
+                  <th class="num" onclick="sortTable('store','tx')">Tx</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr class="${r.name === selStore.name ? 'selected-row' : ''}" style="cursor:pointer" onclick="selectStoreRow('${r.name.replace(/'/g, "\\'")}')">
+                    <td><span class="badge badge-purple">${r.code}</span></td>
+                    <td><strong>${r.name}</strong></td>
+                    <td>${r.city}</td>
+                    <td><span class="badge badge-gray">${r.channel}</span></td>
+                    <td class="num tabular"><strong>${fmtRp(r.mtd)}</strong></td>
+                    <td class="num tabular">${fmtRp(r.est)}</td>
+                    <td class="num tabular">${badgeHtml(r.mom)}</td>
+                    <td class="num tabular">${badgeHtml(r.yoy)}</td>
+                    <td class="num tabular" style="color:${r.gapMom === null ? '#6B7280' : r.gapMom >= 0 ? '#15803D' : '#DC2626'}">${r.gapMom !== null ? (r.gapMom >= 0 ? '+' : '') + fmtRp(r.gapMom, true) : 'N/A'}</td>
+                    <td class="num tabular"><strong>${r.share.toFixed(1)}%</strong></td>
+                    <td class="num tabular">${fmtNum(r.tx)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Store Monthly Trend (8) + Selected Store Detail Breakdown (4) -->
+        <section class="grid-8-4">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Store Monthly Trend (${state.year})</div>
+                <div class="card-subtitle">Pilih satu atau beberapa store untuk dibandingkan per bulannya (Jan–Des)</div>
+              </div>
+            </div>
+            <div class="chip-row">
+              ${storeBrk.items.map((s, idx) => {
+                const active = state.storeTrendSelected.includes(s.name);
+                return `<button class="filter-chip ${active ? 'active' : ''}" onclick="toggleStoreTrend('${s.name.replace(/'/g, "\\'")}')">
+                  <span class="dot" style="background:${PALETTE[idx % PALETTE.length]}"></span>${s.code} · ${s.name.length > 22 ? s.name.slice(0, 22) + '…' : s.name}
+                </button>`;
+              }).join('')}
+            </div>
+            ${renderMultiLineSVG(storeTrendSeries, state.month)}
+
+            <div style="margin-top:16px">
+              <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text-secondary)">Top Store Ranking (Kontribusi MTD)</div>
+              <div style="display:flex;flex-direction:column;gap:9px">
+                ${storeBrk.items.slice(0, 6).map((s, idx) => `
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px">
+                      <span><strong>#${idx + 1} ${s.name}</strong> <span style="color:var(--text-muted)">(${s.city})</span></span>
+                      <span class="tabular"><strong>${fmtRp(s.mtd, true)}</strong> (${s.share.toFixed(1)}%)</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${(s.mtd / maxStoreMtd) * 100}%;background:${PALETTE[idx % PALETTE.length]}"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Detail Store: ${selStore.code}</div>
+                <div class="card-subtitle">${selStore.name} · ${selStore.city} (${selStore.channel})</div>
+              </div>
+              ${limeBadgeHtml(selStore.mom)}
+            </div>
+
+            <div class="insight-grid" style="margin-top:0;margin-bottom:14px">
+              <div class="insight-box">
+                <div class="insight-k">Total MTD</div>
+                <div class="insight-v tabular">${fmtRp(selStore.mtd, true)}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Estimate</div>
+                <div class="insight-v tabular">${fmtRp(selStore.est, true)}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">GAP MoM</div>
+                <div class="insight-v tabular" style="color:${selStore.gapMom >= 0 ? '#15803D' : '#DC2626'}">${selStore.gapMom !== null ? (selStore.gapMom >= 0 ? '+' : '') + fmtRp(selStore.gapMom, true) : 'N/A'}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Avg / Transaksi</div>
+                <div class="insight-v tabular">${fmtRp(selStore.avgTx, true)}</div>
+              </div>
+            </div>
+
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;color:var(--text-secondary)">Payment Breakdown (${selStore.code})</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+              ${selStorePay.items.slice(0, 6).map((p, idx) => `
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+                    <span style="font-weight:600">${p.name}</span>
+                    <span class="tabular">${fmtRp(p.mtd, true)} (${p.share.toFixed(1)}%)</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${p.share}%;background:${PALETTE[idx % PALETTE.length]}"></div></div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="insight-grid" style="margin-top:0">
+              <div class="insight-box">
+                <div class="insight-k">Top Growth Store</div>
+                <div class="insight-v" style="font-size:12.5px">${topGrowthStore ? topGrowthStore.code + ' · ' + topGrowthStore.name.slice(0, 16) : 'N/A'}</div>
+                <div class="insight-s">${topGrowthStore ? deltaHtml(topGrowthStore.mom, 'MoM') : 'N/A'}</div>
+              </div>
+              <div class="insight-box">
+                <div class="insight-k">Largest Decline</div>
+                <div class="insight-v" style="font-size:12.5px">${worstStore && worstStore.mom < 0 ? worstStore.code + ' · ' + worstStore.name.slice(0, 16) : 'Tidak Ada'}</div>
+                <div class="insight-s">${worstStore && worstStore.mom < 0 ? deltaHtml(worstStore.mom, 'MoM') : '<span class="delta-up">Semua tumbuh</span>'}</div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    // =========================================================================
+    // 7. INTERACTION HANDLERS, CSV EXPORT & LIVE CSV IMPORT
+    // =========================================================================
+    function setDashMetric(m) { state.trendMetric = m; render(); }
+    function setOverviewMode(m) { state.overviewMode = m; render(); }
+    function setMapFinancing(v) { state.mapFinancingFilter = v; render(); }
+    function selectDashCity(c) { state.selectedCity = c; render(); }
+    function selectFinCity(c) { state.finSelectedCity = c; render(); }
+
+    function toggleFinTrend(name) {
+      const idx = state.finTrendSelected.indexOf(name);
+      if (idx >= 0 && state.finTrendSelected.length > 1) state.finTrendSelected.splice(idx, 1);
+      else if (idx < 0) state.finTrendSelected.push(name);
+      render();
+    }
+    function toggleChTrend(name) {
+      const idx = state.chTrendSelected.indexOf(name);
+      if (idx >= 0 && state.chTrendSelected.length > 1) state.chTrendSelected.splice(idx, 1);
+      else if (idx < 0) state.chTrendSelected.push(name);
+      render();
+    }
+    function selectStoreRow(name) { state.selectedStore = name; render(); }
+    function resetStoreFilters() {
+      state.storeCityFilter = 'ALL';
+      state.storeChannelFilter = 'ALL';
+      state.storePaymentFilter = 'ALL';
+      state.storeTrendSelected = [];
+      render();
+    }
+    function toggleStoreTrend(name) {
+      const idx = state.storeTrendSelected.indexOf(name);
+      if (idx >= 0 && state.storeTrendSelected.length > 1) state.storeTrendSelected.splice(idx, 1);
+      else if (idx < 0) state.storeTrendSelected.push(name);
+      render();
+    }
+
+    function sortTable(prefix, key) {
+      const sk = prefix + 'SortKey', sd = prefix + 'SortDir';
+      if (state[sk] === key) state[sd] = state[sd] === 'desc' ? 'asc' : 'desc';
+      else { state[sk] = key; state[sd] = 'desc'; }
+      render();
+    }
+
+    function exportCurrentCSV() {
+      let groupField = 'PAYMENT', filterOpts = {}, filename = `payment_report_${state.year}_${state.month}.csv`;
+      if (state.page === 'financing') {
+        groupField = 'TYPE2';
+        filterOpts = { onlyFinancing: true };
+        filename = `financing_sultra_${state.year}_${state.month}.csv`;
+      } else if (state.page === 'city') {
+        groupField = 'CITY';
+        filename = `city_sultra_${state.year}_${state.month}.csv`;
+      } else if (state.page === 'channel') {
+        groupField = 'CHANNEL';
+        filename = `channel_sultra_${state.year}_${state.month}.csv`;
+      } else if (state.page === 'store') {
+        groupField = 'STORE';
+        filterOpts = { city: state.storeCityFilter, channel: state.storeChannelFilter, payment: state.storePaymentFilter };
+        filename = `store_sultra_${state.year}_${state.month}.csv`;
+      }
+      const brk = computeBreakdown(groupField, filterOpts);
+      const header = ['Name','MTD','Estimate','MoM_%','YoY_%','GAP_MoM','GAP_YoY','Share_%','Total_Tx','Avg_Tx'];
+      const lines = [header.join(',')];
+      brk.items.forEach(r => {
+        lines.push([
+          `"${r.name}"`, Math.round(r.mtd), Math.round(r.est),
+          r.mom !== null ? r.mom.toFixed(2) : 'N/A',
+          r.yoy !== null ? r.yoy.toFixed(2) : 'N/A',
+          r.gapMom !== null ? Math.round(r.gapMom) : 'N/A',
+          r.gapYoy !== null ? Math.round(r.gapYoy) : 'N/A',
+          r.share.toFixed(2), r.tx, Math.round(r.avgTx)
+        ].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      showToast(`Berhasil mengunduh ${filename}`);
+    }
+
+    // =========================================================================
+    // 8. MASTER RENDER
+    // =========================================================================
+    function render() {
+      if (!RAW_DATA) return;
+      updateHeaderMeta();
+      const root = document.getElementById('pageRoot');
+      if (state.page === 'dashboard') root.innerHTML = renderDashboard();
+      else if (state.page === 'financing') root.innerHTML = renderFinancing();
+      else if (state.page === 'city') root.innerHTML = renderCity();
+      else if (state.page === 'channel') root.innerHTML = renderChannel();
+      else if (state.page === 'store') root.innerHTML = renderStore();
+    }
+
+    fetchFromAppsScript(false);
+  </script>
+</body>
+</html>
